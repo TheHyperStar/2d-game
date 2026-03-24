@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3 uid="uid://c2jl5p8ceivsu"]
+
+[ext_resource type="Script" path="res://scripts/circle_player.gd" id="1_nb21e"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_loq48"]
+radius = 20.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_68jxa"]
+
+[node name="test_player" type="Node2D"]
+script = ExtResource("1_nb21e")
+
+[node name="circle" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_loq48")
+
+[node name="mesh" type="MeshInstance2D" parent="."]
+position = Vector2(5.96046e-08, 5.96046e-08)
+scale = Vector2(39.0442, 39.0442)
+mesh = SubResource("SphereMesh_68jxa")

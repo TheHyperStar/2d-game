@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SS2D_Material_Shape" load_steps=5 format=3 uid="uid://sar1ic331684"]
+
+[ext_resource type="Script" path="res://addons/rmsmartshape/materials/edge_material_metadata.gd" id="1_23a53"]
+[ext_resource type="Resource" uid="uid://chn1dke051yy0" path="res://shape materials/test_edge_material_meta.tres" id="2_3743m"]
+[ext_resource type="Texture2D" uid="uid://due8xybmxn8f1" path="res://textures/Cliff_Wall_Grassy.png" id="3_7x5w7"]
+[ext_resource type="Script" path="res://addons/rmsmartshape/materials/shape_material.gd" id="3_g534m"]
+
+[resource]
+script = ExtResource("3_g534m")
+_edge_meta_materials = Array[ExtResource("1_23a53")]([ExtResource("2_3743m")])
+fill_textures = Array[Texture2D]([ExtResource("3_7x5w7")])
+fill_texture_z_index = -10
+fill_texture_show_behind_parent = false
+fill_texture_scale = 2.0
+fill_texture_absolute_position = false
+fill_texture_absolute_rotation = false
+fill_texture_offset = Vector2(0, 0)
+fill_texture_angle_offset = 0.0
+fill_mesh_offset = 0.0
+render_offset = 0.0

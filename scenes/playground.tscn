@@ -1,0 +1,113 @@
+[gd_scene load_steps=8 format=3 uid="uid://cyp35gmjk3c7b"]
+
+[ext_resource type="PackedScene" uid="uid://c2jl5p8ceivsu" path="res://objects/test_player.tscn" id="1_6ln6q"]
+[ext_resource type="Script" path="res://scripts/spline_terrain.gd" id="2_iue26"]
+
+[sub_resource type="Curve2D" id="Curve2D_umv47"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -1102, -3266, 0, 0, 0, 0, -1019, -507, 0, 0, 0, 0, -982, 175, 0, 0, 0, 0, -585, 188, 0, 0, 0, 0, -579, 305, 0, 0, 0, 0, -1055.51, 300.489, 0, 0, 0, 0, -1068.33, 421.138, -88.4639, -10.0473, 88.4639, 10.0473, -400, 482, -82.8536, -47.2176, 82.8536, 47.2176, -222, 555, 0, 0, 0, 0, -118, 596, -85.826, -24.2443, 85.826, 24.2443, 270.294, 616.622, -222, -16, 222, 16, 492, 647, -298, 16, 298, -16, 960, 656, -85.7714, 25.2269, 85.7714, -25.2269, 1405, 546, -269.087, 1.68179, 269.087, -1.68179, 1890, 505, 0, 0, 0, 0, 2240, 429, 0, 0, 0, 0, 2230, -296, 0, 0, 0, 0, 2360, -440, 0, 0, 0, 0, 2371, -3266)
+}
+point_count = 19
+
+[sub_resource type="Curve2D" id="Curve2D_m7pe4"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 2117, 372, 0, 0, 0, 0, 1573, 355, 0, 0, 0, 0, 1074, 308, 0, 0, 0, 0, 1069, 83, -257.159, 14.2866, 257.159, -14.2866, 1427, 246, -80.7261, 27.7496, 80.7261, -27.7496, 2043, -118, 0, 0, 0, 0, 2143, -146, 0, 0, 0, 0, 2145, 348)
+}
+point_count = 8
+
+[sub_resource type="Curve2D" id="Curve2D_ftpr8"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -87, -62, 0, 0, 0, 0, 93, -73, 0, 0, 0, 0, 61, 63, 0, 0, 0, 0, -77, 54, 0, 0, 0, 0, -87, -20)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve2D_pfi7u"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -64, -23, 0, 0, 0, 0, 158, -27, 0, 0, 0, 0, 138, 27, 0, 0, 0, 0, -38, 23)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve2D_ge82a"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -66, 51, 0, 0, 0, 0, -66, -34, -106.908, 20.4907, 106.908, -20.4907, 199, -47, 0, 0, 0, 0, 448, -203, 0, 0, 0, 0, 494, -106, 0, 0, 0, 0, 489, 55, 0, 0, 0, 0, -29, 56)
+}
+point_count = 7
+
+[node name="playground" type="Node2D"]
+
+[node name="test_player" parent="." instance=ExtResource("1_6ln6q")]
+position = Vector2(686, 333)
+
+[node name="Camera2D" type="Camera2D" parent="test_player"]
+zoom = Vector2(0.75, 0.75)
+position_smoothing_enabled = true
+position_smoothing_speed = 10.0
+
+[node name="terrain_1" type="Node2D" parent="." groups=["terrain"]]
+script = ExtResource("2_iue26")
+link_ends = false
+
+[node name="path" type="Path2D" parent="terrain_1"]
+position = Vector2(125, 27)
+curve = SubResource("Curve2D_umv47")
+
+[node name="terrain_2" type="Node2D" parent="." groups=["terrain"]]
+script = ExtResource("2_iue26")
+
+[node name="path" type="Path2D" parent="terrain_2"]
+position = Vector2(130, 12)
+curve = SubResource("Curve2D_m7pe4")
+
+[node name="terrain_4" type="Node2D" parent="." groups=["terrain"]]
+position = Vector2(785, -389)
+script = ExtResource("2_iue26")
+relative_position = true
+
+[node name="path" type="Path2D" parent="terrain_4"]
+curve = SubResource("Curve2D_ftpr8")
+
+[node name="terrain_5" type="Node2D" parent="." groups=["terrain"]]
+position = Vector2(180, -561)
+script = ExtResource("2_iue26")
+relative_position = true
+
+[node name="path" type="Path2D" parent="terrain_5"]
+curve = SubResource("Curve2D_pfi7u")
+
+[node name="terrain_6" type="Node2D" parent="." groups=["terrain"]]
+position = Vector2(-602, -661)
+script = ExtResource("2_iue26")
+relative_position = true
+
+[node name="path" type="Path2D" parent="terrain_6"]
+curve = SubResource("Curve2D_pfi7u")
+
+[node name="terrain_7" type="Node2D" parent="." groups=["terrain"]]
+position = Vector2(-474, -948)
+script = ExtResource("2_iue26")
+relative_position = true
+
+[node name="path" type="Path2D" parent="terrain_7"]
+curve = SubResource("Curve2D_pfi7u")
+
+[node name="terrain_9" type="Node2D" parent="." groups=["terrain"]]
+position = Vector2(1339, -1248)
+script = ExtResource("2_iue26")
+relative_position = true
+
+[node name="path" type="Path2D" parent="terrain_9"]
+curve = SubResource("Curve2D_pfi7u")
+
+[node name="terrain_8" type="Node2D" parent="." groups=["terrain"]]
+position = Vector2(149, -1001)
+script = ExtResource("2_iue26")
+relative_position = true
+
+[node name="path" type="Path2D" parent="terrain_8"]
+position = Vector2(-196, 8)
+curve = SubResource("Curve2D_ge82a")

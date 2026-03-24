@@ -1,0 +1,216 @@
+[gd_scene load_steps=20 format=3 uid="uid://4faa7cv8wxfm"]
+
+[ext_resource type="Script" path="res://scripts/spline_terrain.gd" id="2_3m4rx"]
+[ext_resource type="Script" path="res://scripts/circle_player.gd" id="2_k3ugp"]
+[ext_resource type="Script" path="res://scripts/moving_platform.gd" id="3_byluy"]
+[ext_resource type="PackedScene" uid="uid://bsya28le8kc8o" path="res://debug_ui.tscn" id="4_fwrao"]
+[ext_resource type="Script" path="res://scripts/swinging_platform.gd" id="5_ews1i"]
+
+[sub_resource type="Curve2D" id="Curve2D_s6eu7"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -66, -281, 0, 0, 0, 0, -56, 130, -51.5905, -50.0031, 51.5905, 50.0031, 158, 171, 0, 0, 0, 0, 199, 371, 0, 0, 0, 0, 109, 354, 0, 0, 0, 0, 123, 485, 0, 0, 0, 0, 275, 485, 0, 0, 0, 0, 415, 492, 0, 0, 0, 0, 505, 492, 0, 0, 0, 0, 563, 492, 0, 0, 0, 0, 576, 446, 0, 0, 0, 0, 577, 403, 0, 0, 0, 0, 580, 349, 0, 0, 0, 0, 581, 267, 0, 0, 0, 0, 593.52, 213.65, 0, 0, 0, 0, 611, 135, 0, 0, 0, 0, 732, 136, -30.6967, -25.7018, 30.6967, 25.7018, 828, 157, -7.55953, -17.6389, 7.55953, 17.6389, 942, 300, 0, 0, 0, 0, 944, 553, 0, 0, 0, 0, 1075, 550, 0, 0, 0, 0, 1078, 237, 0, 0, 0, 0, 1233, 236, 0, 0, 0, 0, 1232, 656, 0, 0, 0, 0, -186, 641, 0, 0, 0, 0, -183, -289, 0, 0, 0, 0, -113, -286)
+}
+point_count = 27
+
+[sub_resource type="SphereMesh" id="SphereMesh_254ci"]
+radius = 20.0
+height = 40.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ngyk1"]
+radius = 20.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_hlrwt"]
+radius = 20.0
+height = 40.0
+
+[sub_resource type="Curve2D" id="Curve2D_anx40"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 290, 417, 0, 0, 0, 0, 352.293, 413.849, 0, 0, 0, 0, 408, 416)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve2D_vxgq8"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 232, 182, -73.5, -1, 73.5, 1, 356, 217, 0, 0, 0, 0, 475, 190)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve2D_ucs0q"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 1413, 350, 0, 0, 0, 0, 1399, 277, -38.1637, 32.5514, 38.1637, -32.5514, 1484, 252, -80.1637, -2.3811, 80.1637, 2.3811, 1604, 185, 0, 0, 0, 0, 1753, 257, -74.0825, -26.9391, 74.0825, 26.9391, 1888, 362, -94.2868, -3.36739, 94.2868, 3.36739, 2073, 430, 0, 0, 0, 0, 2283, 386, -35.6762, 22.5949, 35.6762, -22.5949, 2387, 292, 0, 0, 0, 0, 2546, 278, 0, 0, 0, 0, 2537, 667, 0, 0, 0, 0, 1439, 660, 0, 0, 0, 0, 1416, 407)
+}
+point_count = 13
+
+[sub_resource type="Curve2D" id="Curve2D_lsj0s"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 3917, 734, 0, 0, 0, 0, 3919, 508, 0, 0, 0, 0, 4051, 503, 0, 0, 0, 0, 4105, 416, 0, 0, 0, 0, 4232, 416, 0, 0, 0, 0, 4239, 302, 0, 0, 0, 0, 4356, 301, 0, 0, 0, 0, 4358, 198, 0, 0, 0, 0, 4542, 106, -30.2381, -50.3968, 30.2381, 50.3968, 4569, 220, -134.784, -28.563, 134.784, 28.563, 4934, 368, -162.895, -20.4814, 162.895, 20.4814, 5465, 482, -112.84, 56.795, 112.84, -56.795, 6102, 458)
+}
+point_count = 13
+
+[sub_resource type="Curve2D" id="Curve2D_smens"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 7095, 977, 0, 0, 0, 0, 7165, 453, -91.2756, 14.2866, 91.2756, -14.2866, 7353.37, 379.407, 0, 0, 0, 0, 8285, 379, 0, 0, 0, 0, 8276, 751, 0, 0, 0, 0, 8305, 937, 0, 0, 0, 0, 8337, 1099)
+}
+point_count = 7
+
+[sub_resource type="Curve2D" id="Curve2D_joggb"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(-91.9239, 0, 91.9239, 0, 1800, 153, -65.7609, -1.41421, 65.7609, 1.41421, 2113, 298, -95.4594, -3.53553, 95.4594, 3.53553, 2320, 238)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve2D_cpssa"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -85, 1, 0, 0, 0, 0, 142, 1)
+}
+point_count = 2
+
+[sub_resource type="Curve2D" id="Curve2D_xb3p6"]
+bake_interval = 30.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -108, 221, 0, 0, 0, 0, 4, 220, 0, 0, 0, 0, 125, 220)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve2D_ffxkx"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -152, 400, 0, 0, 0, 0, 171, 400)
+}
+point_count = 2
+
+[sub_resource type="Curve2D" id="Curve2D_ffx57"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 2211, 59, 0, 0, 0, 0, 2316, 55, 0, 0, 0, 0, 2286, 128, 0, 0, 0, 0, 2192, 143, 0, 0, 0, 0, 2122, 137, 0, 0, 0, 0, 2038, 139, 0, 0, 0, 0, 2017.03, 111.304, -31.748, 32.5417, 31.748, -32.5417, 2014, 65, 0, 0, 0, 0, 2057.51, 55.7449, 0, 0, 0, 0, 2108, 59)
+}
+point_count = 10
+
+[node name="test_level" type="Node2D"]
+
+[node name="main terrain" type="Node2D" parent="." groups=["terrain"]]
+script = ExtResource("2_3m4rx")
+
+[node name="path" type="Path2D" parent="main terrain"]
+position = Vector2(-4, -5)
+curve = SubResource("Curve2D_s6eu7")
+
+[node name="round_player" type="Node2D" parent="."]
+position = Vector2(0, 61)
+script = ExtResource("2_k3ugp")
+
+[node name="mesh" type="MeshInstance2D" parent="round_player"]
+position = Vector2(0, 9.53674e-07)
+mesh = SubResource("SphereMesh_254ci")
+
+[node name="circle" type="CollisionShape2D" parent="round_player"]
+shape = SubResource("CircleShape2D_ngyk1")
+
+[node name="debug_circle" type="MeshInstance2D" parent="round_player"]
+z_index = -1
+mesh = SubResource("SphereMesh_hlrwt")
+
+[node name="Camera2D" type="Camera2D" parent="round_player"]
+limit_left = -270
+limit_top = 0
+limit_bottom = 0
+
+[node name="terrain2" type="Node2D" parent="." groups=["terrain"]]
+script = ExtResource("2_3m4rx")
+link_ends = false
+semisolid_platform = true
+
+[node name="path" type="Path2D" parent="terrain2"]
+position = Vector2(0, -1)
+curve = SubResource("Curve2D_anx40")
+
+[node name="terrain3" type="Node2D" parent="." groups=["terrain"]]
+script = ExtResource("2_3m4rx")
+link_ends = false
+semisolid_platform = true
+
+[node name="path" type="Path2D" parent="terrain3"]
+position = Vector2(0, -1)
+curve = SubResource("Curve2D_vxgq8")
+
+[node name="terrain4" type="Node2D" parent="."]
+
+[node name="main terrain 2" type="Node2D" parent="." groups=["terrain"]]
+script = ExtResource("2_3m4rx")
+
+[node name="path" type="Path2D" parent="main terrain 2"]
+curve = SubResource("Curve2D_ucs0q")
+
+[node name="main terrain 3" type="Node2D" parent="." groups=["terrain"]]
+script = ExtResource("2_3m4rx")
+
+[node name="path" type="Path2D" parent="main terrain 3"]
+curve = SubResource("Curve2D_lsj0s")
+
+[node name="main terrain 4" type="Node2D" parent="." groups=["terrain"]]
+position = Vector2(-454, 3)
+script = ExtResource("2_3m4rx")
+relative_position = true
+
+[node name="path" type="Path2D" parent="main terrain 4"]
+curve = SubResource("Curve2D_smens")
+
+[node name="big platform" type="Node2D" parent="." groups=["terrain"]]
+script = ExtResource("2_3m4rx")
+link_ends = false
+semisolid_platform = true
+
+[node name="path" type="Path2D" parent="big platform"]
+curve = SubResource("Curve2D_joggb")
+
+[node name="moving platform" type="Node2D" parent="." groups=["terrain"]]
+position = Vector2(2800, 232)
+script = ExtResource("3_byluy")
+link_ends = false
+relative_position = true
+semisolid_platform = true
+
+[node name="path" type="Path2D" parent="moving platform"]
+curve = SubResource("Curve2D_cpssa")
+
+[node name="point1" type="Node2D" parent="moving platform"]
+position = Vector2(64, 131)
+
+[node name="point2" type="Node2D" parent="moving platform"]
+position = Vector2(64, -53)
+
+[node name="debug_ui" parent="." instance=ExtResource("4_fwrao")]
+
+[node name="swinging_platform" type="Node2D" parent="." groups=["terrain"]]
+position = Vector2(3185, 85)
+script = ExtResource("5_ews1i")
+link_ends = false
+relative_position = true
+semisolid_platform = true
+
+[node name="path" type="Path2D" parent="swinging_platform"]
+curve = SubResource("Curve2D_xb3p6")
+
+[node name="swinging_platform2" type="Node2D" parent="." groups=["terrain"]]
+position = Vector2(3511, 209)
+script = ExtResource("5_ews1i")
+link_ends = false
+relative_position = true
+semisolid_platform = true
+
+[node name="path" type="Path2D" parent="swinging_platform2"]
+curve = SubResource("Curve2D_ffxkx")
+
+[node name="linked_terrain_test" type="Node2D" parent="." groups=["terrain"]]
+script = ExtResource("2_3m4rx")
+
+[node name="path" type="Path2D" parent="linked_terrain_test"]
+curve = SubResource("Curve2D_ffx57")

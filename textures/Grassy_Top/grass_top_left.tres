@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3 uid="uid://qtg5e3k0kg2y"]
+
+[ext_resource type="Texture2D" uid="uid://virsrha34esf" path="res://textures/Grassy_Top/Test_Grass_With_Edges.png" id="1_hpavq"]
+
+[resource]
+atlas = ExtResource("1_hpavq")
+region = Rect2(0, 0, 128, 256)

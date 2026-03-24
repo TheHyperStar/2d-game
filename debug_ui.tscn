@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3 uid="uid://bsya28le8kc8o"]
+
+[ext_resource type="Script" path="res://scripts/debug_ui.gd" id="1_bnfo3"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_tm4vp"]
+font_size = 40
+
+[node name="debug_ui" type="CanvasLayer"]
+script = ExtResource("1_bnfo3")
+
+[node name="fps_counter" type="Label" parent="."]
+offset_right = 40.0
+offset_bottom = 23.0
+text = "FPS: ??"
+label_settings = SubResource("LabelSettings_tm4vp")

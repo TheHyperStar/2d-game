@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3 uid="uid://23jkwyjbs2ob"]
+
+[ext_resource type="Script" path="res://scripts/circle_player.gd" id="1_dy3cf"]
+[ext_resource type="Script" path="res://scripts/spline_terrain.gd" id="2_2pl32"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_4dxr7"]
+radius = 20.0
+height = 40.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wfl1u"]
+radius = 20.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_hkfcc"]
+radius = 20.0
+height = 40.0
+
+[sub_resource type="Curve2D" id="Curve2D_1gwph"]
+bake_interval = 512.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 235, 525, 0, 0, 0, 0, 287, 525)
+}
+point_count = 2
+
+[node name="test" type="Node2D"]
+
+[node name="round_player" type="Node2D" parent="."]
+position = Vector2(267, 275)
+script = ExtResource("1_dy3cf")
+
+[node name="mesh" type="MeshInstance2D" parent="round_player"]
+position = Vector2(0, 9.53674e-07)
+mesh = SubResource("SphereMesh_4dxr7")
+
+[node name="circle" type="CollisionShape2D" parent="round_player"]
+shape = SubResource("CircleShape2D_wfl1u")
+
+[node name="debug_circle" type="MeshInstance2D" parent="round_player"]
+z_index = -1
+mesh = SubResource("SphereMesh_hkfcc")
+
+[node name="terrain" type="Node2D" parent="." groups=["terrain"]]
+script = ExtResource("2_2pl32")
+
+[node name="path" type="Path2D" parent="terrain"]
+curve = SubResource("Curve2D_1gwph")

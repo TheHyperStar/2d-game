@@ -1,0 +1,35 @@
+[gd_scene load_steps=6 format=3 uid="uid://vpkuhtxin3xo"]
+
+[ext_resource type="Script" path="res://scripts/character.gd" id="1_5ef2l"]
+[ext_resource type="Script" path="res://scripts/spline_terrain.gd" id="2_3m4rx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_go7va"]
+size = Vector2(30, 60)
+
+[sub_resource type="QuadMesh" id="QuadMesh_512ea"]
+
+[sub_resource type="Curve2D" id="Curve2D_s6eu7"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 71, 254, 0, 0, 0, 0, 181, 413, 0, 0, 0, 0, 509, 527, 0, 0, 0, 0, 753, 539, 0, 0, 0, 0, 921, 513, 0, 0, 0, 0, 1026, 401, 0, 0, 0, 0, 1104, 183)
+}
+point_count = 8
+
+[node name="test_level" type="Node2D"]
+
+[node name="player" type="Node2D" parent="."]
+position = Vector2(438, 230)
+script = ExtResource("1_5ef2l")
+
+[node name="rect" type="CollisionShape2D" parent="player"]
+shape = SubResource("RectangleShape2D_go7va")
+
+[node name="mesh" type="MeshInstance2D" parent="player"]
+position = Vector2(-4.76837e-07, 1.43051e-06)
+scale = Vector2(30, 60)
+mesh = SubResource("QuadMesh_512ea")
+
+[node name="terrain" type="Node2D" parent="." groups=["terrain"]]
+script = ExtResource("2_3m4rx")
+
+[node name="path" type="Path2D" parent="terrain"]
+curve = SubResource("Curve2D_s6eu7")

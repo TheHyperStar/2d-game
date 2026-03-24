@@ -1,0 +1,11 @@
+class_name DebugUI extends CanvasLayer
+
+@onready var fps_counter = $fps_counter
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	pass # Replace with function body.
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	fps_counter.text = "FPS: " + str(1.0 / delta)

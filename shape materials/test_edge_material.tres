@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SS2D_Material_Edge" load_steps=5 format=3 uid="uid://cbi5p2mcuuqte"]
+
+[ext_resource type="Script" path="res://addons/rmsmartshape/materials/edge_material.gd" id="1_esmik"]
+[ext_resource type="Texture2D" uid="uid://53cmwgqn3hwo" path="res://textures/Test_Grass_Center.png" id="2_qy0uo"]
+[ext_resource type="Texture2D" uid="uid://b3c7tgf8xfag7" path="res://textures/Test_Grass_Left_End.png" id="3_tsig8"]
+[ext_resource type="Texture2D" uid="uid://dwgfmt4lla4ta" path="res://textures/Test_Grass_Right.png" id="4_0cyec"]
+
+[resource]
+script = ExtResource("1_esmik")
+textures = Array[Texture2D]([ExtResource("2_qy0uo")])
+textures_non_ground = Array[Texture2D]([])
+textures_corner_outer = Array[Texture2D]([ExtResource("3_tsig8"), ExtResource("4_0cyec")])
+textures_corner_inner = Array[Texture2D]([null])
+textures_taper_left = Array[Texture2D]([ExtResource("3_tsig8")])
+textures_taper_right = Array[Texture2D]([ExtResource("4_0cyec")])
+textures_taper_corner_left = Array[Texture2D]([ExtResource("3_tsig8")])
+textures_taper_corner_right = Array[Texture2D]([ExtResource("4_0cyec")])
+randomize_texture = false
+use_corner_texture = true
+use_taper_texture = true
+fit_mode = 0
