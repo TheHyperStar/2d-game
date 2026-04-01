@@ -3,9 +3,18 @@ class_name SplineTerrain extends Node2D
 
 @export var link_ends: bool = true # If true, an extra edge connects the end and start.
 @export var relative_position: bool = false # If true, points have their position stored RELATIVE to the origin.  Should ONLY be false for static terrain.
-@export var semisolid_platform: bool = false # If true, the player can jump up from this platform from beneath.  
+@export var semisolid_platform: bool = false # If true, the player can jump up from this platform from beneath.
+@export var use_bounding_box: bool = false  
+@export var bounding_box: Vector2 = Vector2(1000,1000) # An object must be in this bounding box to collide, if use_bunding_box = true.
+
+@export var draw_debug_partitions: bool = false
+@export var draw_debug_edges: bool = false
+
 # The array of points.
 var points: Array[Vector2]
+
+# The cell indeces.
+var cell_index_matrix: Array[Array]
 
 # The meshes for the inside and outer edges of the object.
 var edge_mesh: Mesh
@@ -13,20 +22,123 @@ var fill_mesh: Mesh
 
 var spline_material: SplineMaterial
 
+var occupied_cells: Array[TerrainCell]
+
+const GRID_CELL_SIZE: float = 150
+
+var partition_origin: Vector2		# The top-left corner of the partitions.
+
+const cell_surrounding_indeces: Array = [Vector2i(-1,-1), Vector2(0, -1), Vector2(1, -1), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), Vector2(-1, 1), Vector2(-1, 0)]
 
 func _ready() -> void:
 	build_from_curve($path.curve)
 	
 # Build the spline terrain from a 2D curve.
+# Also creates the collision cells.
 func build_from_curve(curve: Curve2D):
 	
 	#if not relative_position:
 	for point in curve.get_baked_points():
 		points.append(point)
 		
-	#else:
-	#	for point in curve.get_baked_points():
-	#		points.append(Vector2(point.x - position.x, point.y - position.y))
+	create_spatial_partition()
+	
+# Bakes the spatial partitions.
+func create_spatial_partition() -> void:
+	var top_bound: float = INF
+	var bottom_bound: float = -INF
+	var left_bound: float = INF
+	var right_bound: float = -INF
+	
+	# Find the BOUNDS of the terrain.
+	for i in range(len(points) - 1):
+		var point = points[i]
+	#for point in points:
+		if point.y < top_bound:
+			top_bound = point.y
+		elif point.y > bottom_bound:
+			bottom_bound = point.y
+			
+		if point.x < left_bound:
+			left_bound = point.x
+		elif point.x > right_bound:
+			right_bound = point.x
+			
+	# Create the matrix to envelop the terrain.  Initialize it full of -1s.
+	var terrain_width = right_bound - left_bound
+	var terrain_height = bottom_bound - top_bound
+	
+	# Calculate the width and height of the matrix.  Add one pixel of padding to each side.
+	var matrix_width = ceil(terrain_width/GRID_CELL_SIZE) + 2
+	var matrix_height = ceil(terrain_height/GRID_CELL_SIZE) + 3
+	
+	# Fill the matrix with -2's.
+	for i in range(matrix_width):
+		cell_index_matrix.append([])
+		for j in range(matrix_height):
+			cell_index_matrix[i].append(-2)
+		
+	# Determine partition origin, in LOCAL coordinates.
+	partition_origin = Vector2(left_bound - (GRID_CELL_SIZE * 1.5), top_bound - (GRID_CELL_SIZE * 1.5))
+	
+	# Add edge indeces to occupied cells.
+	for i in range(len(points)):
+		var cell_index = cell_index_from_local_position(points[i])
+		# No cell?  Create a new one and reference it in the matrix.
+		if cell_index_matrix[cell_index[0]][cell_index[1]] < 0:
+			create_cell(cell_index[0], cell_index[1])
+			
+		# Now add the edge index to the cell.
+		occupied_cells[ cell_index_matrix[cell_index[0]][cell_index[1]] ].add_edge(i)
+	pass
+	
+# Create a new partitioning cell, and save a reference in the matrix.
+func create_cell(x: int, y: int) -> TerrainCell:
+	var cell = TerrainCell.new()
+	occupied_cells.append(cell)		# Create cell
+	cell_index_matrix[x][y] = len(occupied_cells) - 1	# Store cell's index in the matrix.
+	print("Created cell ",len(occupied_cells)-1)
+	for index in cell_surrounding_indeces:
+		var actual_index_x = x + index.x
+		var actual_index_y = y + index.y
+		
+		if actual_index_x < 0 or actual_index_x > len(cell_index_matrix) -1 or actual_index_y < 0 or actual_index_y > len(cell_index_matrix[0])-1:
+			continue
+			
+		# Put a -1 in any adjacent empty cell.
+		if cell_index_matrix[actual_index_x][actual_index_y] == -2:
+			cell_index_matrix[actual_index_x][actual_index_y] = -1
+			
+		
+		
+	return cell
+	
+# Get the cell that a position is in.
+func cell_index_from_local_position(local_position: Vector2) -> Vector2i:
+	var x_index: int = floor((local_position.x - partition_origin.x) / GRID_CELL_SIZE)
+	var y_index: int = floor((local_position.y - partition_origin.y) / GRID_CELL_SIZE)
+	
+	return Vector2i(x_index, y_index)
+	
+# See which partition a position lies in.
+func cell_index_from_position(scene_position: Vector2) -> Vector2i:
+	var local_x: float = scene_position.x - position.x
+	var local_y: float = scene_position.y - position.y
+	
+	return cell_index_from_local_position(Vector2(local_x, local_y))
+	
+# See if a point is within any partition.  If not, it's not a candidate for collisions.
+func scene_position_inside_partitions(scene_position: Vector2) -> bool:
+	var x_in_grid = scene_position.x - position.x - partition_origin.x
+	var y_in_grid = scene_position.y - position.y - partition_origin.y
+	
+	return x_in_grid >= 0 and x_in_grid <= (len(cell_index_matrix) * GRID_CELL_SIZE) and y_in_grid >= 0 and y_in_grid <= (len(cell_index_matrix[0]) * GRID_CELL_SIZE)
+	
+func get_cell_center(index: int) -> Vector2:
+	return (occupied_cells[index].cell_position * GRID_CELL_SIZE) + partition_origin - Vector2(GRID_CELL_SIZE/2, GRID_CELL_SIZE/2)
+	
+func cell_in_grid(index: Vector2i) -> TerrainCell:
+	return occupied_cells[cell_index_matrix[index.x][index.y]]
 	
 # Builds the mesh, using the material.
 func build_meshes(mat: SplineMaterial) -> void:
@@ -167,6 +279,18 @@ func is_closed() -> bool:
 	return link_ends
 # Draws the terrain as alternate-color edges.
 func _draw() -> void:
+	if draw_debug_partitions:
+		for i in range(len(cell_index_matrix)):
+			
+			for j in range(len(cell_index_matrix[0])):
+				var entry = cell_index_matrix[i][j]
+				var color = Color(0,0,0,0.25) if entry == -2 else Color(0.25, 0.25, 0.25, 0.25) if entry == -1 else Color(0.25, 0.5, 0.25, 0.25)
+				draw_rect(Rect2(partition_origin + Vector2(i * GRID_CELL_SIZE, j * GRID_CELL_SIZE), Vector2(GRID_CELL_SIZE, GRID_CELL_SIZE)), color, true)
+				
+				
+			#draw_line(partition_origin + Vector2(0.0, i * GRID_CELL_SIZE), partition_origin + Vector2(0.0, (i+1) * GRID_CELL_SIZE), Color(0.5, 0.5, 1))
+			
+			
 	for i in range(get_edge_count()-1):
 		var color = Color(1,1,1) if i & 1 == 1 else Color(1,0,0) if not semisolid_platform else Color(0,0,1)
 		draw_line(points[i], points[i+1], color)

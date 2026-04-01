@@ -138,3 +138,6 @@ static func segment_is_shorter(start: Vector2, end_old: Vector2, end_new: Vector
 
 	return new_dist < old_dist
 	
+static func position_inside_rect(position: Vector2, rect_center: Vector2, rect_width: float, rect_height: float):
+	#print("Inside Rect? ",abs(position.x - rect_center.x) <= (rect_width/2) and abs(position.y - rect_center.y) <= (rect_height/2))
+	return abs(position.x - rect_center.x) <= (rect_width/2) and abs(position.y - rect_center.y) <= (rect_height/2)

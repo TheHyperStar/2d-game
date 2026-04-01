@@ -16,9 +16,10 @@ var snapped: bool = false
 var snap_mode: SnapMode = SnapMode.NONE
 
 
-const COLLISION_MANHATTAN_DISTANCE: float = 1000.0
-const COLLISION_FAR_MANATTAN_DISTANCE: float = 2000.0
-const COLLISION_FURTHER_MANHATTAN_DISTANCE: float = 3000.0
+const COLLISION_MANHATTAN_DISTANCE: float = 800
+const COLLISION_FAR_MANATTAN_DISTANCE: float = 1600
+const COLLISION_FURTHER_MANHATTAN_DISTANCE: float = 3200
+const COLLISION_FURTHEST_MANHATTAN_DISTANCE: float = 6400
 const WALL_SLOPE: float = 2.0
 
 var old_position: Vector2 = position
@@ -33,6 +34,8 @@ const COLLISION_OBJECT = 1
 const COLLISION_INDEX = 2
 const COLLISION_POSITION = 3
 
+const partition_collision_areas = [Vector2i(-1,-1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(0,0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	radius = $circle.shape.radius
@@ -40,11 +43,12 @@ func _ready() -> void:
 
 # Return TRUE if the player intersects with a specific edge, using the edge's normal.
 # Tests if the player would impact edge# INDEX of TERRAIN when moving with MOVEMENT_VECTOR.
-func intersects_edge_from_normal(terrain: SS2D_Shape, index: int, movement_vector: Vector2) -> bool:
+func intersects_edge_from_normal(terrain: SplineTerrain, index: int, movement_vector: Vector2) -> bool:
 	var movement_slope_intercept: Vector2 = GameMath.slope_intercept_from_points(position, position + movement_vector)
 	var edge_slope_intercept: Vector2 = GameMath.slope_intercept_from_points(terrain.point_absolute_position(index), terrain.point_absolute_position(index+1))
 	var intersection_point = GameMath.line_functions_intersection_point(movement_slope_intercept.x, movement_slope_intercept.y, edge_slope_intercept.x, edge_slope_intercept.y)
 	return true
+
 
 # Snap to an edge.  If no snapmode is provided, you'll move up but not snap.
 #func snap(terrain: SS2D_Shape, index: int, offset: float, mode: SnapMode = SnapMode.NULL) -> void:
@@ -93,9 +97,27 @@ func character_terrain_intersection(terrain: SplineTerrain, index: int, rad: flo
 	var edge = terrain.get_edge(index)
 	
 	var terrain_normal = GameMath.normal_of_segment(edge[0], edge[1])
-	var segments_intersection = GameMath.get_line_segments_intersection(position + movement_vector, position + movement_vector - (terrain_normal * rad), edge[0], edge[1])
-	if terrain.semisolid_platform and movement_vector.y < 0:
-		segments_intersection[0] = false
+	var segments_intersection = [false, Vector2(0,0)]
+	
+	# If the player is moving faster, we'll have extra collision checks along their velocity vector.
+	var collision_checks: int = clamp(ceil(movement_vector.length() / (radius * 2)), 1, 5)
+	var loop_number = 0
+	
+	var divided_movement_vector = movement_vector / collision_checks
+	
+	print("Collision Checks: ", collision_checks)
+	while loop_number <= collision_checks:
+		segments_intersection = GameMath.get_line_segments_intersection(position + (divided_movement_vector * loop_number), position + (divided_movement_vector * loop_number) - (terrain_normal * rad), edge[0], edge[1])
+		if terrain.semisolid_platform and movement_vector.y < 0:
+			segments_intersection[0] = false
+		if segments_intersection[0]:
+			loop_number = collision_checks
+			
+		loop_number += 1
+		
+	# Project line from new position to terrain, in direction of edge's normal.
+	#segments_intersection = GameMath.get_line_segments_intersection(position + movement_vector, position + movement_vector - (terrain_normal * rad), edge[0], edge[1])
+	
 	return segments_intersection
 	
 #func intersects_edge(terrain: SS2D_Shape, index: int, test_position: Vector2 = position) -> bool:
@@ -120,37 +142,80 @@ func get_collisions(amount_forward, amount_vertical) -> Array:
 	
 	#for terrain: SS2D_Shape in get_tree().get_nodes_in_group("terrain"):
 	for terrain: SplineTerrain in get_tree().get_nodes_in_group("terrain"):
-		var loop_amount: int = terrain.get_edge_count() if terrain.is_closed() else terrain.get_edge_count() - 1
 		
-		for i in range(loop_amount):
+		# Ignore terrain object if you're too far away.
+		if not terrain.scene_position_inside_partitions(position):
+			print("Outside partitions.")
+			continue
+		
+		var center_partition = terrain.cell_index_from_position(position)
+		
+		# Don't collide if there are no adjacent cells with edges inside.
+		if terrain.cell_index_matrix[center_partition.x][center_partition.y] == -2:
+			print("In -2 cell.")
+			continue
 			
-			var edge = terrain.get_edge(i)
-			var edge_normal = terrain.normal_of_edge(i)
+		for partition_addition in partition_collision_areas:
+			print("Colliding with cell ",partition_addition.x, ", ", partition_addition.y)
+			var partition = center_partition + partition_addition
 			
-			# Skip multiple edges if you're far away in Manhattan distance.  This is for performance.
-			if abs((edge[0].x - position.x) + (edge[0].y - position.y)) > COLLISION_FURTHER_MANHATTAN_DISTANCE:
-				i += 4
-				continue
-			if abs((edge[0].x - position.x) + (edge[0].y - position.y)) > COLLISION_FAR_MANATTAN_DISTANCE:
-				i += 2
-				continue
-			if abs((edge[0].x - position.x) + (edge[0].y - position.y)) > COLLISION_MANHATTAN_DISTANCE:
-				i += 1
-				continue
-			if (terrain == snap_object and i == snap_index): #or intersects_edge(terrain, i) or (sign(amount_forward) == sign(edge_normal.x) and sign(amount_vertical) == sign(edge_normal.y)):
+			# Index is outside?  Continue.
+			if partition.x < 0 or partition.x > len(terrain.cell_index_matrix) - 1 or partition.y < 0 or partition.y > len(terrain.cell_index_matrix[0]) - 1:
 				continue
 				
-			# See if the character collides with the current edge, and if it's closer than the previous edge.
-			var new_collision = character_terrain_intersection(terrain, i, radius, Vector2(amount_forward, amount_vertical)) # [collides?(T/F), position]
-			if new_collision[0]:
-				if not does_collide or GameMath.segment_is_shorter(next_position, collision_position, new_collision[1]):
-					print("Collide!")
-					collision_object = terrain
-					collision_index = i
-					collision_position = new_collision[1]
-					does_collide = true
-	print("End of collision detection!")
+			if terrain.cell_index_matrix[partition.x][partition.y] < 0:
+				continue
+				
+			# Go through each edge in the current cell
+			#var test_cell = terrain.occupied_cells[[partition.x][partition.y]]
+			print("Got test cell!")
+			for edge in terrain.cell_in_grid(Vector2i(partition.x, partition.y)).edges_inside:
+			#for edge in terrain.occupied_cells[partition.x][partition.y].edges_inside:
+				var new_collision = character_terrain_intersection(terrain, edge, radius, Vector2(amount_forward, amount_vertical)) # [collides?(T/F), position]
+				if new_collision[0]:
+					if not does_collide or GameMath.segment_is_shorter(next_position, collision_position, new_collision[1]):
+						print("Collide!")
+						collision_object = terrain
+						collision_index = edge
+						collision_position = new_collision[1]
+						does_collide = true
+			print("")
+				
 	return [does_collide, collision_object, collision_index, collision_position]
+			
+		#var loop_amount: int = terrain.get_edge_count() if terrain.is_closed() else terrain.get_edge_count() - 1
+		
+		#for i in range(loop_amount):
+			
+		#	var edge = terrain.get_edge(i)
+		#	var edge_normal = terrain.normal_of_edge(i)
+			
+			# Skip multiple edges if you're far away in Manhattan distance.  This is for performance.
+			
+		#	var manhattan_distance = abs((edge[0].x - position.x) + (edge[0].y - position.y))
+			#if manhattan_distance > COLLISION_FURTHER_MANHATTAN_DISTANCE:
+			#	i += 3
+			#	continue
+		#	if manhattan_distance > COLLISION_FAR_MANATTAN_DISTANCE:
+		#		i += 2
+		#		continue
+		#	if manhattan_distance > COLLISION_MANHATTAN_DISTANCE:
+		#		i += 1
+		#		continue
+		#	if (terrain == snap_object and i == snap_index): #or intersects_edge(terrain, i) or (sign(amount_forward) == sign(edge_normal.x) and sign(amount_vertical) == sign(edge_normal.y)):
+		#		continue
+				
+			# See if the character collides with the current edge, and if it's closer than the previous edge.
+		#	var new_collision = character_terrain_intersection(terrain, i, radius, Vector2(amount_forward, amount_vertical)) # [collides?(T/F), position]
+		#	if new_collision[0]:
+		#		if not does_collide or GameMath.segment_is_shorter(next_position, collision_position, new_collision[1]):
+		#			print("Collide!")
+		#			collision_object = terrain
+		#			collision_index = i
+		#			collision_position = new_collision[1]
+		#			does_collide = true
+	#print("End of collision detection!")
+	#return [does_collide, collision_object, collision_index, collision_position]
 				
 				
 

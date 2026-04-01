@@ -32,13 +32,13 @@ void vertex() {
 
 void fragment() {
 	// Called for every pixel the material is visible on.
-	
+
 	// Determine image region from the RED map of the face.  There are 14 possible.
 	// Exponent will always be 123 (^-4)
 	uint uv_fraction = floatBitsToUint(fract(VERTEX.r));
 	// Sample the image region using the FIRST UV of the mesh.  UV(0,0) is top left, (1,1) is bottom right.
-	COLOR = 
-}	
+	COLOR =
+}
 
 //void light() {
 	// Called for every pixel for every light affecting the material.

@@ -201,5 +201,5 @@ func character_process(delta: float) -> void:
 	if hit_ceiling:
 		vertical_velocity = 100
 		
-	print("End of player process!")
+	#print("End of player process!")
 	
