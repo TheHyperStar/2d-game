@@ -1,21 +1,22 @@
-[gd_scene load_steps=8 format=3 uid="uid://cyp35gmjk3c7b"]
+[gd_scene load_steps=9 format=3 uid="uid://cyp35gmjk3c7b"]
 
 [ext_resource type="PackedScene" uid="uid://c2jl5p8ceivsu" path="res://objects/test_player.tscn" id="1_6ln6q"]
 [ext_resource type="Script" path="res://scripts/spline_terrain.gd" id="2_iue26"]
+[ext_resource type="PackedScene" uid="uid://c3fe8hm4yj3rl" path="res://objects/debug_bouncy_ball.tscn" id="3_svulo"]
 
 [sub_resource type="Curve2D" id="Curve2D_umv47"]
 bake_interval = 75.0
 _data = {
-"points": PackedVector2Array(0, 0, 0, 0, -1102, -3266, 0, 0, 0, 0, -1019, -507, 0, 0, 0, 0, -1001, -53, 0, 0, 0, 0, -796, -50, 0, 0, 0, 0, -841, 148, 0, 0, 0, 0, -1052, 142, 0, 0, 0, 0, -1068.33, 421.138, -88.4639, -10.0473, 88.4639, 10.0473, -400, 482, -82.8536, -47.2176, 82.8536, 47.2176, -222, 555, 0, 0, 0, 0, -118, 596, -85.826, -24.2443, 85.826, 24.2443, 270.294, 616.622, -222, -16, 222, 16, 492, 647, -298, 16, 298, -16, 960, 656, -85.7714, 25.2269, 85.7714, -25.2269, 1405, 546, -269.087, 1.68179, 269.087, -1.68179, 1890, 505, 0, 0, 0, 0, 2345, 429, 0, 0, 0, 0, 2361, -295, 0, 0, 0, 0, 2353, -1135, 0, 0, 0, 0, 2354, -3269)
+"points": PackedVector2Array(0, 0, 0, 0, -354, -3291, 0, 0, 0, 0, -737, -1691, 0, 0, 0, 0, -1065, -1613, 0, 0, 0, 0, -1068.33, 421.138, -104.464, -12.0473, 104.464, 12.0473, -400, 482, -158.901, -22.9512, 158.901, 22.9512, 158, 611, -222, -16, 222, 16, 492, 647, -298, 16, 298, -16, 960, 656, -85.7714, 25.2269, 85.7714, -25.2269, 1405, 546, -269.087, 1.68179, 269.087, -1.68179, 1890, 505, -118.981, 94.2868, 118.981, -94.2868, 2345, 429, 173.9, 228.598, -173.9, -228.598, 2922, -813, 0, 0, 0, 0, 2425, -725, 0, 0, 0, 0, 2369, -853, 0, 0, 0, 0, 2353, -1135, -280.316, 136.154, 280.316, -136.154, 3103, -1254, -197.99, 560.029, 197.99, -560.029, 3940, -2498, 238, 58, -238, -58, 3823, -3428, 0, 0, 0, 0, 3023, -3620, 0, 0, 0, 0, 2383, -4020, 0, 0, 0, 0, 2181, -4665)
 }
-point_count = 19
+point_count = 21
 
 [sub_resource type="Curve2D" id="Curve2D_m7pe4"]
 bake_interval = 120.0
 _data = {
-"points": PackedVector2Array(0, 0, 0, 0, 2111, 376, 0, 0, 0, 0, 1573, 355, 0, 0, 0, 0, 1074, 308, 0, 0, 0, 0, 1069, 83, -257.159, 14.2866, 257.159, -14.2866, 1427, 246, -80.7261, 27.7496, 80.7261, -27.7496, 2043, -118, 0, 0, 0, 0, 2143, -146, 0, 0, 0, 0, 2145, 348)
+"points": PackedVector2Array(0, 0, 0, 0, 2141, -75, 134.812, -93.2342, -134.812, 93.2342, 1843, 203, 280.653, 19.0273, -280.653, -19.0273, 1272, 306, 0, 0, 0, 0, 919, -14, 0, 0, 0, 0, 923, -120, 0, 0, 0, 0, 981, -116, -479.884, 7.15941, 479.884, -7.15941, 1427, 246, 0, 0, 0, 0, 2038, -150, 0, 0, 0, 0, 2147, -150, 0, 0, 0, 0, 2146, -109)
 }
-point_count = 8
+point_count = 10
 
 [sub_resource type="Curve2D" id="Curve2D_ftpr8"]
 bake_interval = 120.0
@@ -27,14 +28,14 @@ point_count = 5
 [sub_resource type="Curve2D" id="Curve2D_pfi7u"]
 bake_interval = 120.0
 _data = {
-"points": PackedVector2Array(0, 0, 0, 0, -64, -23, 0, 0, 0, 0, 2, -15, 0, 0, 0, 0, 158, -27, 0, 0, 0, 0, 138, 27, 0, 0, 0, 0, -38, 23)
+"points": PackedVector2Array(0, 0, 0, 0, -64, -23, 0, 0, 0, 0, 2, -15, 0, 0, 0, 0, 158, -27, 0, 0, 0, 0, 160, 29, 0, 0, 0, 0, -63, 24)
 }
 point_count = 5
 
 [sub_resource type="Curve2D" id="Curve2D_ge82a"]
 bake_interval = 120.0
 _data = {
-"points": PackedVector2Array(0, 0, 0, 0, -66, 51, 0, 0, 0, 0, -66, -34, -106.908, 20.4907, 106.908, -20.4907, 199, -47, 0, 0, 0, 0, 448, -203, 0, 0, 0, 0, 494, -106, 0, 0, 0, 0, 489, 55, 0, 0, 0, 0, 446.791, 82.8519, 0, 0, 0, 0, -29, 56)
+"points": PackedVector2Array(0, 0, 0, 0, -357, 73, 0, 0, 0, 0, -353, -21, -106.908, 20.4907, 106.908, -20.4907, 199, -47, 0, 0, 0, 0, 448, -203, 0, 0, 0, 0, 494, -106, 0, 0, 0, 0, 489, 55, 0, 0, 0, 0, 446.791, 82.8519, 0, 0, 0, 0, -291, 76)
 }
 point_count = 8
 
@@ -43,13 +44,15 @@ point_count = 8
 [node name="terrain_1" type="Node2D" parent="." groups=["terrain"]]
 script = ExtResource("2_iue26")
 link_ends = false
+draw_debug_partitions = true
 
 [node name="path" type="Path2D" parent="terrain_1"]
-position = Vector2(125, 27)
 curve = SubResource("Curve2D_umv47")
 
 [node name="terrain_2" type="Node2D" parent="." groups=["terrain"]]
+position = Vector2(195, 4)
 script = ExtResource("2_iue26")
+relative_position = true
 draw_debug_partitions = true
 
 [node name="path" type="Path2D" parent="terrain_2"]
@@ -88,7 +91,7 @@ bounding_box = Vector2(300, 200)
 curve = SubResource("Curve2D_pfi7u")
 
 [node name="terrain_7" type="Node2D" parent="." groups=["terrain"]]
-position = Vector2(-474, -948)
+position = Vector2(-235, -1043)
 script = ExtResource("2_iue26")
 relative_position = true
 use_bounding_box = true
@@ -97,18 +100,8 @@ bounding_box = Vector2(300, 200)
 [node name="path" type="Path2D" parent="terrain_7"]
 curve = SubResource("Curve2D_pfi7u")
 
-[node name="terrain_9" type="Node2D" parent="." groups=["terrain"]]
-position = Vector2(1339, -1248)
-script = ExtResource("2_iue26")
-relative_position = true
-use_bounding_box = true
-bounding_box = Vector2(300, 200)
-
-[node name="path" type="Path2D" parent="terrain_9"]
-curve = SubResource("Curve2D_pfi7u")
-
 [node name="terrain_8" type="Node2D" parent="." groups=["terrain"]]
-position = Vector2(149, -1001)
+position = Vector2(1066, -1070)
 script = ExtResource("2_iue26")
 relative_position = true
 use_bounding_box = true
@@ -119,10 +112,310 @@ position = Vector2(-196, 8)
 curve = SubResource("Curve2D_ge82a")
 
 [node name="test_player" parent="." instance=ExtResource("1_6ln6q")]
-position = Vector2(-361, -1611)
+position = Vector2(1129, 483)
 
 [node name="Camera2D" type="Camera2D" parent="test_player"]
 position = Vector2(0, -11)
 zoom = Vector2(0.5, 0.5)
 position_smoothing_enabled = true
 position_smoothing_speed = 10.0
+
+[node name="debug_bouncy_ball" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1106, -832)
+
+[node name="debug_bouncy_ball2" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1142, -832)
+
+[node name="debug_bouncy_ball3" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1180, -832)
+
+[node name="debug_bouncy_ball4" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1217, -832)
+
+[node name="debug_bouncy_ball5" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1256, -832)
+
+[node name="debug_bouncy_ball6" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1293, -832)
+
+[node name="debug_bouncy_ball7" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1332, -832)
+
+[node name="debug_bouncy_ball8" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1369, -832)
+
+[node name="debug_bouncy_ball9" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1406, -832)
+
+[node name="debug_bouncy_ball10" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1443, -832)
+
+[node name="debug_bouncy_ball11" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1106, -793)
+
+[node name="debug_bouncy_ball12" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1142, -793)
+
+[node name="debug_bouncy_ball13" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1180, -793)
+
+[node name="debug_bouncy_ball14" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1217, -793)
+
+[node name="debug_bouncy_ball15" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1256, -793)
+
+[node name="debug_bouncy_ball16" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1293, -793)
+
+[node name="debug_bouncy_ball17" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1332, -793)
+
+[node name="debug_bouncy_ball18" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1369, -793)
+
+[node name="debug_bouncy_ball19" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1406, -793)
+
+[node name="debug_bouncy_ball20" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1443, -793)
+
+[node name="debug_bouncy_ball21" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1106, -754)
+
+[node name="debug_bouncy_ball22" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1142, -754)
+
+[node name="debug_bouncy_ball23" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1180, -754)
+
+[node name="debug_bouncy_ball24" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1217, -754)
+
+[node name="debug_bouncy_ball25" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1256, -754)
+
+[node name="debug_bouncy_ball26" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1293, -754)
+
+[node name="debug_bouncy_ball27" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1332, -754)
+
+[node name="debug_bouncy_ball28" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1369, -754)
+
+[node name="debug_bouncy_ball29" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1406, -754)
+
+[node name="debug_bouncy_ball30" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1443, -754)
+
+[node name="debug_bouncy_ball31" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1106, -717)
+
+[node name="debug_bouncy_ball32" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1142, -717)
+
+[node name="debug_bouncy_ball33" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1180, -717)
+
+[node name="debug_bouncy_ball34" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1217, -717)
+
+[node name="debug_bouncy_ball35" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1256, -717)
+
+[node name="debug_bouncy_ball36" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1293, -717)
+
+[node name="debug_bouncy_ball37" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1332, -717)
+
+[node name="debug_bouncy_ball38" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1369, -717)
+
+[node name="debug_bouncy_ball39" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1406, -717)
+
+[node name="debug_bouncy_ball40" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1443, -717)
+
+[node name="debug_bouncy_ball41" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1106, -679)
+
+[node name="debug_bouncy_ball42" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1142, -679)
+
+[node name="debug_bouncy_ball43" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1180, -679)
+
+[node name="debug_bouncy_ball44" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1217, -679)
+
+[node name="debug_bouncy_ball45" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1256, -679)
+
+[node name="debug_bouncy_ball46" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1293, -679)
+
+[node name="debug_bouncy_ball47" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1332, -679)
+
+[node name="debug_bouncy_ball48" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1369, -679)
+
+[node name="debug_bouncy_ball49" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1406, -679)
+
+[node name="debug_bouncy_ball50" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1443, -679)
+
+[node name="debug_bouncy_ball51" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1106, -639)
+
+[node name="debug_bouncy_ball52" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1142, -639)
+
+[node name="debug_bouncy_ball53" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1180, -639)
+
+[node name="debug_bouncy_ball54" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1217, -639)
+
+[node name="debug_bouncy_ball55" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1256, -639)
+
+[node name="debug_bouncy_ball56" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1293, -639)
+
+[node name="debug_bouncy_ball57" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1332, -639)
+
+[node name="debug_bouncy_ball58" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1369, -639)
+
+[node name="debug_bouncy_ball59" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1406, -639)
+
+[node name="debug_bouncy_ball60" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1443, -639)
+
+[node name="debug_bouncy_ball61" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1106, -600)
+
+[node name="debug_bouncy_ball62" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1142, -600)
+
+[node name="debug_bouncy_ball63" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1180, -600)
+
+[node name="debug_bouncy_ball64" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1217, -600)
+
+[node name="debug_bouncy_ball65" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1256, -600)
+
+[node name="debug_bouncy_ball66" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1293, -600)
+
+[node name="debug_bouncy_ball67" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1332, -600)
+
+[node name="debug_bouncy_ball68" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1369, -600)
+
+[node name="debug_bouncy_ball69" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1406, -600)
+
+[node name="debug_bouncy_ball70" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1443, -600)
+
+[node name="debug_bouncy_ball71" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1106, -561)
+
+[node name="debug_bouncy_ball72" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1142, -561)
+
+[node name="debug_bouncy_ball73" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1180, -561)
+
+[node name="debug_bouncy_ball74" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1217, -561)
+
+[node name="debug_bouncy_ball75" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1256, -561)
+
+[node name="debug_bouncy_ball76" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1293, -561)
+
+[node name="debug_bouncy_ball77" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1332, -561)
+
+[node name="debug_bouncy_ball78" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1369, -561)
+
+[node name="debug_bouncy_ball79" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1406, -561)
+
+[node name="debug_bouncy_ball80" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1443, -561)
+
+[node name="debug_bouncy_ball81" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1106, -524)
+
+[node name="debug_bouncy_ball82" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1142, -524)
+
+[node name="debug_bouncy_ball83" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1180, -524)
+
+[node name="debug_bouncy_ball84" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1217, -524)
+
+[node name="debug_bouncy_ball85" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1256, -524)
+
+[node name="debug_bouncy_ball86" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1293, -524)
+
+[node name="debug_bouncy_ball87" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1332, -524)
+
+[node name="debug_bouncy_ball88" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1369, -524)
+
+[node name="debug_bouncy_ball89" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1406, -524)
+
+[node name="debug_bouncy_ball90" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1443, -524)
+
+[node name="debug_bouncy_ball91" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1106, -486)
+
+[node name="debug_bouncy_ball92" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1142, -486)
+
+[node name="debug_bouncy_ball93" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1180, -486)
+
+[node name="debug_bouncy_ball94" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1217, -486)
+
+[node name="debug_bouncy_ball95" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1256, -486)
+
+[node name="debug_bouncy_ball96" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1293, -486)
+
+[node name="debug_bouncy_ball97" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1332, -486)
+
+[node name="debug_bouncy_ball98" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1369, -486)
+
+[node name="debug_bouncy_ball99" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1406, -486)
+
+[node name="debug_bouncy_ball100" parent="." instance=ExtResource("3_svulo")]
+position = Vector2(1443, -486)

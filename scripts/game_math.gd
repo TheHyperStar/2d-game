@@ -141,3 +141,15 @@ static func segment_is_shorter(start: Vector2, end_old: Vector2, end_new: Vector
 static func position_inside_rect(position: Vector2, rect_center: Vector2, rect_width: float, rect_height: float):
 	#print("Inside Rect? ",abs(position.x - rect_center.x) <= (rect_width/2) and abs(position.y - rect_center.y) <= (rect_height/2))
 	return abs(position.x - rect_center.x) <= (rect_width/2) and abs(position.y - rect_center.y) <= (rect_height/2)
+
+static func angle_radian_difference(angle1: float, angle2: float):
+	var difference = abs(angle2 - angle1)
+	if difference > PI:
+		difference -= 2*PI
+	return difference
+	
+static func angle_degree_difference(angle1: float, angle2: float):
+	var difference = abs(angle2 - angle1)
+	if difference > 180.0:
+		difference = 360.0 - difference
+	return difference

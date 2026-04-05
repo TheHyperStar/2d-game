@@ -190,7 +190,7 @@ func next_index(current: int):
 	
 func previous_index(current: int):
 	if link_ends and current == 0:
-		return get_edge_count()
+		return get_edge_count() - 1
 	return current - 1
 	
 # The amount of points.
@@ -246,6 +246,22 @@ func slope_intercept_of_edge(index: int) -> Vector2:
 	
 	return GameMath.slope_intercept_from_points(edge[0], edge[1])
 	
+# Get the radian angle of an edge.
+func angle_radians_of_edge(index: int) -> float:
+	if not edge_exists(index): return NAN
+	var edge = get_edge(index)
+	var angle = (edge[1]-edge[0]).angle()
+	#if angle < 0:
+	#	angle += 2 * PI
+	return angle
+	
+# Get the degree angle of an edge.
+func angle_degrees_of_edge(index: int) -> float:
+	return rad_to_deg(angle_radians_of_edge(index))
+	
+#func angle_degree_difference(index1: int, index2: int) -> float:
+#	return GameMath.angle_degree_difference(angle_degrees_of_edge(index1), angle_degrees_of_edge(index2))
+	
 func is_overhang(index: int) -> bool:
 	if not edge_exists(index): return NAN
 	var edge = get_edge(index)
@@ -271,6 +287,7 @@ func is_ground(index: int) -> bool:
 func is_at_end(index: int) -> bool:
 	return !link_ends or (index == 0 or index == get_edge_count()-1)
 	
+
 # Calculate the velocity at the given point.  To be used in child classes.
 func velocity_at_position(position: Vector2):
 	return Vector2.ZERO
