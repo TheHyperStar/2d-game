@@ -11,10 +11,11 @@ var wall_remember_time_left = 0
 
 var crouching: bool = false
 
-const ACCELERATION: float = 1400
-const GROUND_ACCELERATION: float = 1400
-const GROUND_STOP_ACCELERATION: float = 1400
-const AIR_ACCELERATION: float = 1400
+const ACCELERATION: float = 2000
+const GROUND_ACCELERATION: float = 2000
+const GROUND_STOP_ACCELERATION: float = 5000
+const AIR_ACCELERATION: float = 1200
+const AIR_STOP_ACCELERATION: float = 3000
 
 const MAX_SPEED: float = 1500
 const GRAVITY: float = 2500.0
@@ -31,8 +32,12 @@ const IMPACT_BOOST_FACTOR: float = 0.5
 const WALL_SLOWDOWN: float = 600.0
 const WALL_RUN_DEADZONE: float = 20.0   # If you slow down to this velocity while wall-running, stop wall-running.
 
-const GROUND_DRAG: float = 0.0005 # The drag coefficients used to slow down the player.  Higher coefficient = more drag.
-const AIR_DRAG: float = 0.0003
+# The drag coefficients used to slow down the player.  Higher coefficient = more drag.
+const GROUND_DRAG: float = 0.0003 # Used most of the time when running on the ground.
+const GROUND_STOP_DRAG: float = 0.003 # Used when skidding to a stop on the ground.  Higher drag than usual.
+const SLIDE_DRAG: float = 0.0001 # Used when sliding on the ground.  Much lower drag than usual.
+const AIR_DRAG: float = 0.0002 # Used when moving in the air.  Much lower drag than the ground.
+
 
 var slide_factor: float = 0.25
 
@@ -51,17 +56,21 @@ func jump() -> void:
 	vertical_velocity += old_snap_normal.y * JUMP_SPEED * -1
 	forward_velocity += old_snap_normal.x * JUMP_SPEED * -1
 	position += old_snap_normal
+	move_in_air(forward_velocity * get_process_delta_time(), vertical_velocity * get_process_delta_time())
+	#position += Vector2(forward_velocity * get_process_delta_time(), vertical_velocity * get_process_delta_time())
 	
 	jump_acceleration_time_left = JUMP_ACCELERATION_TIME
 	
 func wall_jump(normal: Vector2) -> void:
 	print("Wall jump! ---------------------------------------")
 	if snap_object != null:
+		#stored_snap_normal = Vector2(WALL_JUMP_NORMAL.x * sign(normal.x), WALL_JUMP_NORMAL.y)
 		unsnap()
-	stored_snap_normal = WALL_JUMP_NORMAL
+	
 	position += normal
-	forward_velocity += stored_snap_normal.x * WALL_JUMP_SPEED	
-	vertical_velocity += stored_snap_normal.y * WALL_JUMP_SPEED
+	forward_velocity = normal.x * WALL_JUMP_SPEED	
+	vertical_velocity = min(normal.y * WALL_JUMP_SPEED, vertical_velocity + (normal.y * WALL_JUMP_SPEED))
+	vertical_velocity += normal.y * WALL_JUMP_SPEED
 	#forward_velocity = sign(normal.x) * WALL_JUMP_VELOCITY.x
 	#vertical_velocity = WALL_JUMP_VELOCITY.y
 	jump_acceleration_time_left = JUMP_ACCELERATION_TIME
@@ -87,8 +96,8 @@ func unsnap(conserve_velocity: bool = true) -> void:
 	#if conserve_velocity:
 	var momentum = old_snap_object.velocity_at_position(old_snap_position)
 	
-	forward_velocity = velocity_to_use * old_snap_normal.y * -1
-	vertical_velocity = velocity_to_use * old_snap_normal.x
+	forward_velocity = (velocity_to_use * old_snap_normal.y * -1) + momentum.x
+	vertical_velocity = (velocity_to_use * old_snap_normal.x) + momentum.y
 	
 	print("Position after unsnap: ", position)
 		# FIXME: In the future, give each child of SplineTerrain a unique variant of velocity calculation.
@@ -145,13 +154,15 @@ func character_process(delta: float) -> void:
 				if forward_velocity > 0:
 					forward_velocity = 0
 
-		forward_velocity -= (forward_velocity * forward_velocity) * GROUND_DRAG * sign(forward_velocity) * delta
+		var drag_to_use = GROUND_DRAG if not (sign(forward_velocity) == sign(directional_input) * -1) else GROUND_STOP_DRAG
+		forward_velocity -= (forward_velocity * forward_velocity) * drag_to_use * sign(forward_velocity) * delta
 		
 	elif snap_mode == SnapMode.NONE:
+		var acceleration_to_use = AIR_ACCELERATION if not (sign(directional_input) == sign(forward_velocity * -1)) else AIR_STOP_ACCELERATION
 		if directional_input > 0:
-			forward_velocity += AIR_ACCELERATION * delta
+			forward_velocity += acceleration_to_use * delta
 		elif directional_input < 0:
-			forward_velocity -= AIR_ACCELERATION * delta
+			forward_velocity -= acceleration_to_use * delta
 		
 		forward_velocity -= (forward_velocity * forward_velocity) * AIR_DRAG * sign(forward_velocity) * delta
 	match snap_mode:
@@ -163,7 +174,7 @@ func character_process(delta: float) -> void:
 					jump_remember_time_left = 0
 					ground_remember_time_left = 0
 				elif wall_remember_time_left > 0:
-					wall_jump(stored_snap_normal)
+					wall_jump(WALL_JUMP_NORMAL * Vector2(sign(stored_snap_normal.x), 1.0))
 					jump_remember_time_left = 0
 					wall_remember_time_left = 0
 				
@@ -204,7 +215,7 @@ func character_process(delta: float) -> void:
 			if vertical_velocity < 0:
 				vertical_velocity += WALL_SLOWDOWN * delta
 			if jump_remember_time_left > 0:
-				wall_jump(snap_normal)
+				wall_jump(WALL_JUMP_NORMAL * Vector2(sign(snap_normal.x), 1.0))
 				wall_remember_time_left = 0
 				jump_remember_time_left = 0
 			elif sign(directional_input) == sign(snap_normal.x):

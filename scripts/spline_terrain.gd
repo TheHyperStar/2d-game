@@ -10,6 +10,7 @@ class_name SplineTerrain extends Node2D
 @export var draw_debug_partitions: bool = false
 @export var draw_debug_edges: bool = false
 
+@export var sense_collisions: bool = false # If true, this object will sense character collisions and run a method based on them.
 # The array of points.
 var points: Array[Vector2]
 
@@ -45,6 +46,7 @@ func build_from_curve(curve: Curve2D):
 	
 # Bakes the spatial partitions.
 func create_spatial_partition() -> void:
+	print("Creating spatial partition for ", name)
 	var top_bound: float = INF
 	var bottom_bound: float = -INF
 	var left_bound: float = INF
@@ -56,12 +58,12 @@ func create_spatial_partition() -> void:
 	#for point in points:
 		if point.y < top_bound:
 			top_bound = point.y
-		elif point.y > bottom_bound:
+		if point.y > bottom_bound:
 			bottom_bound = point.y
 			
 		if point.x < left_bound:
 			left_bound = point.x
-		elif point.x > right_bound:
+		if point.x > right_bound:
 			right_bound = point.x
 			
 	# Create the matrix to envelop the terrain.  Initialize it full of -1s.
@@ -72,6 +74,8 @@ func create_spatial_partition() -> void:
 	var matrix_width = ceil(terrain_width/GRID_CELL_SIZE) + 2
 	var matrix_height = ceil(terrain_height/GRID_CELL_SIZE) + 3
 	
+	print("Matrix width: ", matrix_width)
+	print("Matrix height: ", matrix_height)
 	# Fill the matrix with -2's.
 	for i in range(matrix_width):
 		cell_index_matrix.append([])
@@ -144,6 +148,16 @@ func cell_in_grid(index: Vector2i) -> TerrainCell:
 func build_meshes(mat: SplineMaterial) -> void:
 	pass
 	
+
+
+# If this object monitors collisions, run this method when a character makes a collision.
+# Override for child objects.
+func on_character_collision(character: CircleCharacter, edge_index: int, position: Vector2) -> void:
+	pass
+
+
+
+
 	
 # Returns the absolute location of a point in the list, using position and rotation.
 func get_point(index: int) -> Vector2:

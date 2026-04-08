@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3 uid="uid://bl8nn4uksurn6"]
+
+[ext_resource type="Script" path="res://scripts/touch_platform.gd" id="1_e22w8"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_6ac8g"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_88gsb"]
+
+[sub_resource type="Curve2D" id="Curve2D_1iecq"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -300, 0, 0, 0, 0, 0, 300, 0)
+}
+point_count = 2
+
+[node name="touch platform" type="Node2D"]
+script = ExtResource("1_e22w8")
+movement_time = 2.0
+relative_position = true
+semisolid_platform = true
+sense_collisions = true
+
+[node name="mesh" type="MeshInstance2D" parent="."]
+modulate = Color(0, 0, 1, 1)
+material = SubResource("CanvasItemMaterial_6ac8g")
+position = Vector2(1.52588e-05, 33)
+scale = Vector2(600, 48.5)
+mesh = SubResource("QuadMesh_88gsb")
+
+[node name="path" type="Path2D" parent="."]
+curve = SubResource("Curve2D_1iecq")

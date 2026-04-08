@@ -190,7 +190,9 @@ func move_in_air(amount_forward: float, amount_vertical: float) -> void:
 	
 	# If the character would collide with terrain, move up to it.
 	if does_collide:
-		#print("Collision in air!")
+		if collision_object.sense_collisions:
+			collision_object.on_character_collision(self, collision_index, collision_position)
+
 		var new_snap_mode: SnapMode
 		var slope_int: Vector2 = collision_object.slope_intercept_of_edge(collision_index)
 		if abs(slope_int.x) >= WALL_SLOPE:
@@ -205,7 +207,7 @@ func move_in_air(amount_forward: float, amount_vertical: float) -> void:
 			new_snap_mode = SnapMode.GROUND
 			
 		snap_at_position(collision_object, collision_index, collision_position, new_snap_mode)
-		#print(snap_offset)
+		
 	else:
 		
 		position = next_position
@@ -216,6 +218,9 @@ func move_in_air(amount_forward: float, amount_vertical: float) -> void:
 	
 func move_up_to(blocking_object, blocking_index, amount, rad) -> void:
 	print("Moving up to a block!")
+	
+	# FIXME: Add collision sensing.  (Actually, it's probably already handled.)
+	
 	while(not character_terrain_intersection(blocking_object, blocking_index, rad, Vector2.ZERO)[0]):
 		snap(snap_object, snap_index, snap_offset + (2 * sign(amount)))
 		print("Offset as approaching: ", snap_offset)
@@ -241,6 +246,10 @@ func move_along_floor(amount: float) -> void:
 	# If the character would collide with terrain, move up to it.
 	# Otherwise, move normally.
 	if does_collide:
+		
+		if collision_object.sense_collisions:
+			collision_object.on_character_collision(self, collision_index, collision_position)
+			
 		var new_snap_mode: SnapMode
 		var slope_int: Vector2 = collision_object.slope_intercept_of_edge(collision_index)
 		
@@ -310,6 +319,10 @@ func move_along_wall(amount: float) -> void:
 	var collision_position = terrain_collision[COLLISION_POSITION]
 		
 	if does_collide:
+		
+		if collision_object.sense_collisions:
+			collision_object.on_character_collision(self, collision_index, collision_position)
+			
 		#print("Collides on wall!")
 		var new_snap_mode: SnapMode
 		var slope_int: Vector2 = collision_object.slope_intercept_of_edge(collision_index)

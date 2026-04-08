@@ -15,7 +15,7 @@ ss2d/version="3.3.1"
 [application]
 
 config/name="2D Platformer"
-run/main_scene="res://scenes/playground.tscn"
+run/main_scene="res://scenes/big_playground.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.svg"
 

@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3 uid="uid://chvveb870br4i"]
+
+[ext_resource type="Script" path="res://scripts/spline_terrain.gd" id="1_mgmpx"]
+
+[sub_resource type="Curve2D" id="Curve2D_pg5t2"]
+_data = {
+"points": PackedVector2Array(29.3997, -2.00452, 0, 0, -200, 0, 0, 0, 0, 0, 200, 0)
+}
+point_count = 2
+
+[sub_resource type="QuadMesh" id="QuadMesh_ogwit"]
+
+[node name="platform" type="Node2D" groups=["terrain"]]
+script = ExtResource("1_mgmpx")
+link_ends = false
+relative_position = true
+
+[node name="path" type="Path2D" parent="."]
+curve = SubResource("Curve2D_pg5t2")
+
+[node name="mesh" type="MeshInstance2D" parent="."]
+position = Vector2(-1.90735e-05, 18.75)
+scale = Vector2(400, 38.5)
+mesh = SubResource("QuadMesh_ogwit")
