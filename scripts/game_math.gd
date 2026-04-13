@@ -148,6 +148,7 @@ static func angle_radian_difference(angle1: float, angle2: float):
 		difference -= 2*PI
 	return difference
 	
+
 static func angle_degree_difference(angle1: float, angle2: float):
 	var difference = abs(angle2 - angle1)
 	if difference > 180.0:

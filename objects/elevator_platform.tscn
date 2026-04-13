@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3 uid="uid://dpdfjs8dr17fk"]
+
+[ext_resource type="Script" path="res://scripts/wall_jump_elevator_platform.gd" id="1_h77jy"]
+
+[sub_resource type="Curve2D" id="Curve2D_r8vyc"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -30, 280, 0, 0, 0, 0, -30, -300, 0, 0, 0, 0, 30, -300, 0, 0, 0, 0, 30, 300, 0, 0, 0, 0, -30, 300)
+}
+point_count = 5
+
+[sub_resource type="QuadMesh" id="QuadMesh_je1ru"]
+size = Vector2(60, 600)
+
+[node name="elevator platform" type="Node2D"]
+script = ExtResource("1_h77jy")
+relative_position = true
+sense_collisions = true
+
+[node name="path" type="Path2D" parent="."]
+curve = SubResource("Curve2D_r8vyc")
+
+[node name="mesh" type="MeshInstance2D" parent="."]
+mesh = SubResource("QuadMesh_je1ru")

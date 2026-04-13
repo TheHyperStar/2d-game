@@ -1,0 +1,25 @@
+[gd_scene load_steps=4 format=3 uid="uid://b67py4m8tv8g2"]
+
+[ext_resource type="Script" path="res://scripts/touch_platform.gd" id="1_xidei"]
+
+[sub_resource type="Curve2D" id="Curve2D_jss2x"]
+bake_interval = 50.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -25, -300, 0, 0, 0, 0, 25, -300, 0, 0, 0, 0, 25, 300, 0, 0, 0, 0, -25, 300, 0, 0, 0, 0, -25, -270)
+}
+point_count = 5
+
+[sub_resource type="QuadMesh" id="QuadMesh_prrdy"]
+size = Vector2(50, 600)
+
+[node name="touch wall" type="Node2D"]
+script = ExtResource("1_xidei")
+relative_position = true
+sense_collisions = true
+
+[node name="path" type="Path2D" parent="."]
+curve = SubResource("Curve2D_jss2x")
+
+[node name="mesh" type="MeshInstance2D" parent="."]
+modulate = Color(1, 0, 0, 1)
+mesh = SubResource("QuadMesh_prrdy")

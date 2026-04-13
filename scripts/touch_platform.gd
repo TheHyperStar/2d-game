@@ -19,7 +19,7 @@ func on_character_collision(character: CircleCharacter, edge_index: int, positio
 		
 func velocity_at_position(position: Vector2):
 	if moving:
-		return Vector2(0.0, cos(movement_phase) * movement_amount * -2)
+		return Vector2(0.0, cos(movement_phase) * movement_amount * -1.75)
 	return Vector2.ZERO
 	
 # Called every frame. 'delta' is the elapsed time since the previous frame.

@@ -21,8 +21,8 @@ const COLLISION_FAR_MANATTAN_DISTANCE: float = 1600
 const COLLISION_FURTHER_MANHATTAN_DISTANCE: float = 3200
 const COLLISION_FURTHEST_MANHATTAN_DISTANCE: float = 6400
 const WALL_SLOPE: float = 2.0
-const FLY_OFF_ANGLE: float = 50 # If you reach an angle difference this big, unsnap from the terrain.
-
+const FLY_OFF_ANGLE: float = 16 # If you reach an angle difference this big, unsnap from the terrain.
+const WALL_ANGLE: float = 50
 const MAX_COLLISION_CHECKS: int = 5
 
 var old_position: Vector2 = position
@@ -98,25 +98,74 @@ func snap_at_position(terrain: SplineTerrain, index: int, contact_position: Vect
 #func character_terrain_intersection(terrain: SS2D_Shape, index: int, rad: float, movement_vector: Vector2) -> Array:
 func character_terrain_intersection(terrain: SplineTerrain, index: int, rad: float, movement_vector: Vector2) -> Array:
 
+	# FIXME: Later, make it so the terrain's slope-intercept is calculated once.
 	var edge = terrain.get_edge(index)
 	
 	var terrain_normal = GameMath.normal_of_segment(edge[0], edge[1])
+	var edge_slope_intercept = terrain.slope_intercept_of_edge(index)
 	
-	# If you would be within RADIUS of the edge, collide there.
-	var radius_intersection = GameMath.get_line_segments_intersection(position + (movement_vector), position + (movement_vector) - (terrain_normal * rad), edge[0], edge[1])
-	if terrain.semisolid_platform and movement_vector.y < 0:
-		radius_intersection[0] = false
-		return radius_intersection
+	# If terrain is NOT semisolid platform, see if the radius intersects.
+	var radius_intersection = GameMath.get_line_segments_intersection(position + (movement_vector) + (terrain_normal * rad), position + (movement_vector) - (terrain_normal * rad), edge[0], edge[1])
+	if radius_intersection[0]:
+		if terrain.semisolid_platform and movement_vector.y < 0:
+			radius_intersection[0] = false
 	if radius_intersection[0]:
 		return radius_intersection
 	
+	#var radius_intersection = GameMath.get_line_segments_intersection(position + (movement_vector) + (terrain_normal * rad), position + (movement_vector) - (terrain_normal * rad), edge[0], edge[1])
+	#if radius_intersection[0]:
+	#	return radius_intersection
+	
+	# Always check if the point facing the edge goes from OUTSIDE to INSIDE.
 	# See if you cross from being above the edge to being below it.
+	
+	#var first_point = position + (terrain_normal * radius * -1)
+	#var second_point = position + (terrain_normal * radius * -1) + movement_vector
+	
+	#var velocity_intersection = GameMath.get_line_segments_intersection(first_point, second_point, edge[0], edge[1])
+	#if velocity_intersection[0]:
+	#	if terrain.point_is_behind_edge(first_point, index, edge_slope_intercept):
+	#		velocity_intersection[0] = false
+	#		print("No intersection.")
+	
+	#return velocity_intersection
+			
+	# POSITION INTERSECTION CODE A ----------------------------------------------
+	#var position_intersection = GameMath.get_line_segments_intersection(position + (terrain_normal * radius * -1))
+	# ---------------------------------------------------------------------------
+			
+			
+	# POSITION INTERSECTION CODE B ------------------------------------------------
 	var position_intersection = GameMath.get_line_segments_intersection(position, position + (movement_vector), edge[0], edge[1])
 	if position_intersection[0]:
-		print("Intersects with position!")
+		#if terrain.semisolid_platform and terrain.point_is_behind_edge(position - (terrain_normal * radius), index):
+		if terrain.semisolid_platform and movement_vector.y < 0:
+			position_intersection[0] = false
+			print("Behind edge.  No collision.")
+		else:
+			print("Not behind edge.  You collide!")
+	return position_intersection
+	# ---------------------------------------------------------------------------
+	
+	# If you would be within RADIUS of the edge, collide there.
+	
+	
+	#var radius_intersection = GameMath.get_line_segments_intersection(position + (movement_vector), position + (movement_vector) - (terrain_normal * rad), edge[0], edge[1])
+	#var radius_intersection = GameMath.get_line_segments_intersection(position, position + (movement_vector) - (terrain_normal * rad), edge[0], edge[1])
+	#if terrain.semisolid_platform and terrain.point_is_behind_edge(position + (radius * terrain.normal_of_edge(index) * -1), index):
+	#	radius_intersection[0] = false
+	#	return radius_intersection
+	#if radius_intersection[0]:
+	#	return radius_intersection
+	
+	# See if you cross from being above the edge to being below it.
+	#var position_intersection = GameMath.get_line_segments_intersection(position, position + (movement_vector), edge[0], edge[1])
+	#if position_intersection[0]:
+	#	print("Intersects with position!")
 	#else:
 	#	print("Doesn't intersect with position!")
-	return position_intersection
+	#return position_intersection
+	
 	
 #func intersects_edge(terrain: SS2D_Shape, index: int, test_position: Vector2 = position) -> bool:
 func intersects_edge(terrain: SplineTerrain, index: int, test_position: Vector2 = position) -> bool:
@@ -254,15 +303,18 @@ func move_along_floor(amount: float) -> void:
 		var slope_int: Vector2 = collision_object.slope_intercept_of_edge(collision_index)
 		
 		# Hit a wall.  Move towards it until you're on it.
-		
-		if abs(GameMath.angle_degree_difference(collision_object.angle_degrees_of_edge(collision_index), collision_object.angle_degrees_of_edge(snap_index))) >= FLY_OFF_ANGLE:
-		#if abs(collision_object.angle_degrees_of_edge(collision_index) - collision_object.angle_degrees_of_edge(snap_index)) >= FLY_OFF_ANGLE:
-			print("Hit a wall!")
-			print(abs(collision_object.angle_degrees_of_edge(collision_index) - collision_object.angle_degrees_of_edge(snap_index)))
-		#if abs(slope_int.x) >= WALL_SLOPE or collision_object.is_overhang(collision_index):
-			hit_wall = true
-			move_up_to(collision_object, collision_index, amount, radius)
-			pass
+		# Or if it's ground, snap to the ground.
+		print("Angles : ", collision_object.angle_degrees_of_edge(collision_index), " ", collision_object.angle_degrees_of_edge(snap_index))
+		if abs(GameMath.angle_degree_difference(collision_object.angle_degrees_of_edge(collision_index), collision_object.angle_degrees_of_edge(snap_index))) >= WALL_ANGLE:
+			print("Big angle difference! -------------------------------------------------------")
+			if abs(collision_object.slope_of_edge(collision_index)) < WALL_SLOPE:
+				print("SLOPE: ", abs(collision_object.slope_of_edge(collision_index)), " ------------------------------------------- ")
+				snap_at_position(collision_object, collision_index, collision_position, SnapMode.GROUND)
+			else:
+				print("Hit a wall!")
+				print(abs(collision_object.angle_degrees_of_edge(collision_index) - collision_object.angle_degrees_of_edge(snap_index)))
+				hit_wall = true
+				move_up_to(collision_object, collision_index, amount, radius)
 			
 		else:
 			hit_floor = true
@@ -304,7 +356,7 @@ func move_along_floor(amount: float) -> void:
 
 # Move along a WALL.
 func move_along_wall(amount: float) -> void:
-	#print("Moving on wall!")
+	print("Moving on wall, edge: ", snap_index, " Amount: ", amount)
 	var terrain_normal = snap_object.normal_of_edge(snap_index)
 	var amount_to_use = amount if terrain_normal.x > 0 else amount * -1
 	var next_offset: float = snap_offset + amount_to_use	
@@ -352,16 +404,16 @@ func move_along_wall(amount: float) -> void:
 		# Reach END of edge.
 		var next_index = snap_object.next_index(snap_index)
 		if next_offset > snap_edge_length: # Next edge.
-			#print("Reached end of edge!")
+			print("Reached end of edge!")
 			if terrain_normal.x > 0: # On right-facing wall.  Next edge is BELOW.
 				# If next edge is CEILING, unsnap.
 				if (not snap_object.is_closed() and snap_index == snap_object.get_edge_count()-1) or snap_object.is_ceiling(next_index):
-					#print("Fell under ceiling while on right-facing wall.")
+					print("Fell under ceiling while on right-facing wall.")
 					snap(snap_object, snap_index, next_offset, SnapMode.NULL)
 					unsnap()
 				# Otherwise, move to the next wall.
 				else:
-					#print("Moved down to next right-facing wall.")
+					print("Moved down to next right-facing wall.")
 					var excess = next_offset - snap_edge_length
 					snap(snap_object, next_index, 0, SnapMode.WALL)
 					move_along_wall(excess)
@@ -369,33 +421,33 @@ func move_along_wall(amount: float) -> void:
 			else: # On left facing wall.  Next edge is ABOVE.
 				# If next edge is GROUND, unsnap.
 				if (not snap_object.is_closed() and snap_index == snap_object.get_edge_count()-1) or snap_object.is_ground(next_index):
-					#print("Flew past ground while on left-facing wall.")
+					print("Flew past ground while on left-facing wall.")
 					snap(snap_object, snap_index, next_offset, SnapMode.NULL)
 					unsnap()
 				# Otherwise, move to the next wall.
 				else:
 					var excess = next_offset - snap_edge_length
-					#print(excess)
-					#print("Moved up to next left-facing wall.")
+					print(excess)
+					print("Moved up to next left-facing wall.")
 					snap(snap_object, next_index, 0, SnapMode.WALL)
 					move_along_wall(excess * -1)
 				pass
 				
 		# Reach BEGINNING of edge.
 		elif next_offset < 0:
-			#print("Reached beginning of edge!")
+			print("Reached beginning of edge!")
 			var prev_index = snap_object.previous_index(snap_index)
 			if terrain_normal.x > 0: # Right-facing wall.  Previous edge is ABOVE.
 				# If previous edge is GROUND, unsnap.
 				
 				if (not snap_object.is_closed() and snap_index == 0) or snap_object.is_ground(prev_index):
-					#print("Flew past ground on right-facing wall.")
+					print("Flew past ground on right-facing wall.")
 					snap(snap_object, snap_index, next_offset, SnapMode.NULL)
 					unsnap()
 					
 				# Else, move to previous wall.
 				else:
-					#print("Moved up to previous right-facing wall.")
+					print("Moved up to previous right-facing wall.")
 					
 					snap(snap_object, prev_index, snap_object.length_of_edge(prev_index), SnapMode.WALL)
 					move_along_wall(next_offset)
@@ -404,12 +456,12 @@ func move_along_wall(amount: float) -> void:
 			else: # Left facing wall.  Previous edge is BELOW.
 				# If previous edge is CEILING, unsnap.
 				if (not snap_object.is_closed() and snap_index == 0) or snap_object.is_ceiling(prev_index):
-					#print("Fell below ceiling on left-facing wall.")
+					print("Fell below ceiling on left-facing wall.")
 					snap(snap_object, snap_index, next_offset, SnapMode.NULL)
 					unsnap()
 					
 				else: # Else, move to previous wall.
-					#print("Moved down to previous left-facing wall.")
+					print("Moved down to previous left-facing wall.")
 					snap(snap_object, prev_index, snap_object.length_of_edge(prev_index), SnapMode.WALL)
 					move_along_wall(next_offset * -1)
 					

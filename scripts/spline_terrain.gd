@@ -156,7 +156,21 @@ func on_character_collision(character: CircleCharacter, edge_index: int, positio
 	pass
 
 
-
+func point_is_behind_edge(point: Vector2, index: int, slope_intercept: Vector2 = Vector2(NAN, NAN)) -> bool:
+	var slope_intercept_to_use = slope_intercept if not is_nan(slope_intercept.x) else slope_intercept_of_edge(index)
+	
+	var edge = get_edge(index)
+	
+	# Vertical edge.
+	if is_inf(slope_intercept.x):
+		if edge[0].y < edge[1].y:	# Edge goes down, meaning ground is to the LEFT.
+			return point.x <= slope_intercept_to_use.y
+		return point.x >= slope_intercept_to_use.y	# Edge goes up, meaning ground is to the RIGHT.
+		
+	# Non-vertical edge.  Use the slope-intercept to see if the point is behind.
+	if edge[0].x < edge[1].x:	# Edge goes right, meaning ground is below.
+		return point.y >= (point.x * slope_intercept_to_use.x) + slope_intercept_to_use.y
+	return point.y <= (point.x * slope_intercept_to_use.x) + slope_intercept_to_use.y # Edge goes left, meaning ground is above
 
 	
 # Returns the absolute location of a point in the list, using position and rotation.
@@ -198,7 +212,7 @@ func advance_indeces(current: int, increase: int):
 	return next_index
 	
 func next_index(current: int):
-	if link_ends and current == get_edge_count():
+	if link_ends and current == get_edge_count() - 1:
 		return 0
 	return current + 1
 	
@@ -229,6 +243,7 @@ func get_edge(index: int) -> Array:
 # Checks if an edge exists.  Good for safeguarding.
 func edge_exists(index):
 	return (index == get_edge_count() and link_ends) or (index > -1 and index < get_edge_count())
+	
 	
 func normal_of_edge(index: int) -> Vector2:
 	if not edge_exists(index): return Vector2(NAN, NAN)

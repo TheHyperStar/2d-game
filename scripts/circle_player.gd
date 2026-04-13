@@ -24,13 +24,15 @@ const JUMP_ACCELERATION: float = -3000
 const JUMP_ACCELERATION_TIME: float = 0.15
 const SLIDE_ACCELERATION: float = 1600
 const SLIDE_MAX_SPEED = 1000
-const WALL_JUMP_SPEED: float = 675
+const WALL_JUMP_SPEED: float = 875
 const WALL_JUMP_VELOCITY: Vector2 = Vector2(600, -600)
 const WALL_JUMP_NORMAL = Vector2(cos(deg_to_rad(40)), sin(deg_to_rad(40)) * -1)
 const SLOPE_ACCELERATION_FACTOR: float = 0.5
 const IMPACT_BOOST_FACTOR: float = 0.5
 const WALL_SLOWDOWN: float = 600.0
 const WALL_RUN_DEADZONE: float = 20.0   # If you slow down to this velocity while wall-running, stop wall-running.
+
+const SPEED_TO_JUMP_STRENGTH: float = 0.05	# For every unit of forward velocity you have, you gain this much jump strength.
 
 # The drag coefficients used to slow down the player.  Higher coefficient = more drag.
 const GROUND_DRAG: float = 0.0003 # Used most of the time when running on the ground.
@@ -53,8 +55,9 @@ func jump() -> void:
 	if snap_object != null:
 		unsnap()
 	
-	vertical_velocity += old_snap_normal.y * JUMP_SPEED * -1
-	forward_velocity += old_snap_normal.x * JUMP_SPEED * -1
+	var total_jump_strength = JUMP_SPEED - (SPEED_TO_JUMP_STRENGTH * abs(forward_velocity))
+	vertical_velocity += old_snap_normal.y * total_jump_strength * -1
+	forward_velocity += old_snap_normal.x * total_jump_strength * -1
 	position += old_snap_normal
 	move_in_air(forward_velocity * get_process_delta_time(), vertical_velocity * get_process_delta_time())
 	#position += Vector2(forward_velocity * get_process_delta_time(), vertical_velocity * get_process_delta_time())
@@ -62,7 +65,7 @@ func jump() -> void:
 	jump_acceleration_time_left = JUMP_ACCELERATION_TIME
 	
 func wall_jump(normal: Vector2) -> void:
-	print("Wall jump! ---------------------------------------")
+	#print("Wall jump! ---------------------------------------")
 	if snap_object != null:
 		#stored_snap_normal = Vector2(WALL_JUMP_NORMAL.x * sign(normal.x), WALL_JUMP_NORMAL.y)
 		unsnap()
@@ -82,15 +85,18 @@ func snap(terrain: SplineTerrain, index: int, offset: float, mode: SnapMode = Sn
 	if mode == SnapMode.GROUND:
 		forward_velocity += terrain.normal_of_edge(index).x * vertical_velocity * IMPACT_BOOST_FACTOR
 		
+	if mode == SnapMode.WALL:
+		vertical_velocity *= 0.333
+		
 func unsnap(conserve_velocity: bool = true) -> void:
 	stored_snap_normal = snap_normal
 	
 	var velocity_to_use = forward_velocity if snap_mode == SnapMode.GROUND else (vertical_velocity * sign(stored_snap_normal.x))
 	var old_snap_object = snap_object
 	var old_snap_normal = snap_normal
-	print("Unsnapping from: ", snap_index)
+	#print("Unsnapping from: ", snap_index)
 	var old_snap_position: Vector2 = GameMath.position_on_terrain_edge(snap_object, snap_index, snap_offset, radius, snap_edge_length, snap_normal)
-	print("Old snap position: ", old_snap_position)
+	#print("Old snap position: ", old_snap_position)
 	super()
 	
 	#if conserve_velocity:
@@ -99,7 +105,7 @@ func unsnap(conserve_velocity: bool = true) -> void:
 	forward_velocity = (velocity_to_use * old_snap_normal.y * -1) + momentum.x
 	vertical_velocity = (velocity_to_use * old_snap_normal.x) + momentum.y
 	
-	print("Position after unsnap: ", position)
+	#print("Position after unsnap: ", position)
 		# FIXME: In the future, give each child of SplineTerrain a unique variant of velocity calculation.
 		#if snap_object is MovingPlatform:
 		#	print("Moving platform! ---------------------------------------")
@@ -122,10 +128,11 @@ func character_process(delta: float) -> void:
 	
 	if (Input.get_action_raw_strength("down") > 0.25):
 		crouching = true
-		print(Input.get_action_raw_strength("down"))
+		#print(Input.get_action_raw_strength("down"))
 	else:
 		crouching = false
 		
+	# Handle velocity changes on ground. -----------------------------------------------------
 	if snap_mode == SnapMode.GROUND:
 		# Moving to the RIGHT.  Positive X ground normal makes you go faster.
 		if directional_input > 0:
@@ -157,6 +164,7 @@ func character_process(delta: float) -> void:
 		var drag_to_use = GROUND_DRAG if not (sign(forward_velocity) == sign(directional_input) * -1) else GROUND_STOP_DRAG
 		forward_velocity -= (forward_velocity * forward_velocity) * drag_to_use * sign(forward_velocity) * delta
 		
+	# Handle velocity changes in air --------------------------------------
 	elif snap_mode == SnapMode.NONE:
 		var acceleration_to_use = AIR_ACCELERATION if not (sign(directional_input) == sign(forward_velocity * -1)) else AIR_STOP_ACCELERATION
 		if directional_input > 0:
@@ -165,6 +173,8 @@ func character_process(delta: float) -> void:
 			forward_velocity -= acceleration_to_use * delta
 		
 		forward_velocity -= (forward_velocity * forward_velocity) * AIR_DRAG * sign(forward_velocity) * delta
+		
+	# Handle movement and jumping -----------------------------------------------------
 	match snap_mode:
 		SnapMode.NONE:
 			vertical_velocity += (GRAVITY * delta)
@@ -178,6 +188,7 @@ func character_process(delta: float) -> void:
 					jump_remember_time_left = 0
 					wall_remember_time_left = 0
 				
+			# Accelerate ----------------------
 			if jump_acceleration_time_left > 0:
 				if Input.is_action_pressed("jump"):
 					forward_velocity += JUMP_ACCELERATION * delta * stored_snap_normal.x * -1
@@ -227,8 +238,9 @@ func character_process(delta: float) -> void:
 				move_along_wall(vertical_velocity * delta)
 			wall_remember_time_left = 0.1
 			
-	if jump_acceleration_time_left > 0: jump_acceleration_time_left -= delta
+	if jump_remember_time_left > 0: jump_remember_time_left -= delta
 	if wall_remember_time_left > 0: wall_remember_time_left -= delta
+	if jump_acceleration_time_left > 0: jump_acceleration_time_left -= delta
 	if ground_remember_time_left > 0: ground_remember_time_left -= delta
 	
 	if hit_wall:
@@ -238,15 +250,15 @@ func character_process(delta: float) -> void:
 	if hit_ceiling:
 		vertical_velocity = 100
 		
-	match snap_mode:
-		SnapMode.GROUND:
-			print("Ground")
-		SnapMode.NONE:
-			print("None")
-		SnapMode.WALL:
-			print("Wall")
+	#match snap_mode:
+	#	SnapMode.GROUND:
+	#		print("Ground")
+	#	SnapMode.NONE:
+	#		print("None")
+	#	SnapMode.WALL:
+	#		print("Wall")
 		
-	print(position)
-	print("")
+	#print(position)
+	#print("")
 	#print("End of player process!")
 	
