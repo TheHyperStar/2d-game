@@ -1,0 +1,585 @@
+[gd_scene format=3 uid="uid://b55qwb5f5qm4x"]
+
+[ext_resource type="PackedScene" uid="uid://c2jl5p8ceivsu" path="res://objects/test_player.tscn" id="1_6x20w"]
+[ext_resource type="Script" uid="uid://b4805dmt7kawk" path="res://scripts/spline_terrain.gd" id="2_0of2v"]
+[ext_resource type="Script" uid="uid://d132fat4qirxt" path="res://scripts/game_camera.gd" id="2_4aep0"]
+[ext_resource type="PackedScene" uid="uid://b67py4m8tv8g2" path="res://objects/touch_wall.tscn" id="4_4aep0"]
+[ext_resource type="Script" uid="uid://bukbmxysfd33n" path="res://scripts/bouncy_terrain.gd" id="5_wsof4"]
+[ext_resource type="Script" uid="uid://bywvp5qu4tkyq" path="res://scripts/camera_zone.gd" id="6_jt4lp"]
+[ext_resource type="Script" uid="uid://clfcfq5q70dta" path="res://scripts/sequence.gd" id="7_w72w2"]
+[ext_resource type="Script" uid="uid://0t4hnfaudne0" path="res://scripts/sequence_terrain.gd" id="8_43nc1"]
+
+[sub_resource type="Curve2D" id="Curve2D_4aep0"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -2237, -8283, 0, 0, 0, 0, -2251, 440, -891.48016, 62.92801, 891.48016, -62.92801, -1255, 409, -705.55646, -38.138187, 705.55646, 38.138187, 1054, 414, -848.57465, -76.276375, 848.57465, 76.276375, 2709, 1016, -478.16245, -128.4064, 478.16245, 128.4064, 4668, 1029, 0, 0, 0, 0, 5211.594, 1156.7854, 0, 0, 0, 0, 5239, 954, 0, 0, 0, 0, 6042, 1031, 0, 0, 0, 0, 6004, 1306, -966.17834, -6.462219, 966.17834, 6.462219, 7707, 1777, 0, 0, 0, 0, 9063, 1794, 0, 0, 0, 0, 9171.266, 1802.8506, 50.247917, 60.555183, -50.247917, -60.555183, 9158, 1674, 0, 0, 0, 0, 9047, 1570, 0, 0, 0, 0, 10007, 1554, 38.652245, -59.266777, -38.652245, 59.266777, 9867, 1672, 0, 0, 0, 0, 9840.294, 1806.5266, 0, 0, 0, 0, 10941, 1762, 136.01126, 113.955376, -136.01126, -113.955376, 10732, 1439, 0, 0, 0, 0, 10365, 1284, -635.0763, 59.202026, 635.0763, -59.202026, 11399, 1063, 0, 0, 0, 0, 12249, 940, 113.955376, -209.53085, -113.955376, 209.53085, 11871, 1360, 0, 0, 0, 0, 11887, 1814, 0, 0, 0, 0, 13125, 1822, 41.499893, 76.774796, -41.499893, -76.774796, 13099, 1672, 0, 0, 0, 0, 12983, 1499, -508.60468, -93.124794, 508.60468, 93.124794, 13707, 1793, 0, 0, 0, 0, 14459, 1865, 53.855457, -55.272705, -53.855457, 55.272705, 14323, 1954, 0, 0, 0, 0, 14280, 2080, 0, 0, 0, 0, 16594.117, 2216.5674, 0, 0, 0, 0, 20002.863, 2143.4707, 0, 0, 0, 0, 20001.867, 743.6492, 0, 0, 0, 0, 23435, 722, 0, 0, 0, 0, 23425, -3670, 796.03937, 449.9353, -796.03937, -449.9353, 22537, -4951, 0, 0, 0, 0, 20818, -5389, 0, 0, 0, 0, 20818, -5608, -622.9873, -346.10406, 622.9873, 346.10406, 23766, -5687, -657.5977, -34.610405, 657.5977, 34.610405, 25197, -4499, -138.44162, 634.5241, 138.44162, -634.5241, 26431, -5837, 306.9076, 71.16698, -306.9076, -71.16698, 25769, -7082, 0, 0, 0, 0, 25097, -7050, 0, 0, 0, 0, 25057, -7130, 0, 0, 0, 0, 25712, -7298, -12.130732, 646.97235, 12.130732, -646.97235, 26490, -8037, 0, 0, 0, 0, 25849, -8785, 0, 0, 0, 0, 23525, -8904, 0, 0, 0, 0, 20934, -9119, 0, 0, 0, 0, 20865, -8961, 0, 0, 0, 0, 20622, -8711, 0, 0, 0, 0, 20444, -9056, 0, 0, 0, 0, 20457, -9329, -407.69952, -30.076195, 407.69952, 30.076195, 21646, -9407, -322.92014, 4.8927293, 322.92014, -4.8927293, 22530.713, -9224.659, -288.67102, -9.785459, 288.67102, 9.785459, 23562, -9411, -396.31107, -24.463646, 396.31107, 24.463646, 24600.15, -9147.383, -502.1487, -35.150414, 502.1487, 35.150414, 25667, -9297, -809.4694, -150.43236, 809.4694, 150.43236, 26986, -8904, 0, 0, 0, 0, 28439.758, -8423.875, 0, 0, 0, 0, 29439, -7952, 0, 0, 0, 0, 29413, -7139, 0, 0, 0, 0, 29210, -5985, 0, 0, 0, 0, 28130, -565, -1447.5175, -17.335539, 1447.5175, 17.335539, 31657.762, 67.44287, 0, 0, 0, 0, 32932, 54, 0, 0, 0, 0, 32855, 2203)
+}
+point_count = 69
+
+[sub_resource type="Curve2D" id="Curve2D_uotdj"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 33084, 2155, 0, 0, 0, 0, 32913, 86, 0, 0, 0, 0, 39511.777, 62.07837, 0, 0, 0, 0, 39669.914, -1340.5322, 0, 0, 0, 0, 39530, -1605, 0, 0, 0, 0, 40235, -1605, 0, 0, 0, 0, 40107.387, -1355.7222, 0, 0, 0, 0, 40266, 45, 0, 0, 0, 0, 41436.535, 15.538086, 0, 0, 0, 0, 41645, -1332, 0, 0, 0, 0, 41515, -1547, 0, 0, 0, 0, 42159, -1573, 0, 0, 0, 0, 42081, -1326, 0, 0, 0, 0, 42348.246, 35.07495, 0, 0, 0, 0, 48121, -50, 0, 0, 0, 0, 48180, -1654, 0, 0, 0, 0, 48607, -6061, 0, 0, 0, 0, 48302, -9779, 0, 0, 0, 0, 51270, -9771, 0, 0, 0, 0, 51242, 34)
+}
+point_count = 20
+
+[sub_resource type="Curve2D" id="Curve2D_hcl0v"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 31671, -14762, 0, 0, 0, 0, 34314, -14870, 0, 0, 0, 0, 33545, -9878, 0, 0, 0, 0, 32724, -3215, 0, 0, 0, 0, 31824, -3395, 0, 0, 0, 0, 31817, -5367, 0, 0, 0, 0, 32051, -9865, 0, 0, 0, 0, 31657, -14570)
+}
+point_count = 8
+
+[sub_resource type="Curve2D" id="Curve2D_ype1h"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -337, -7274, 0, 0, 0, 0, -364, -8760, 0, 0, 0, 0, 232, -8770, 0, 0, 0, 0, 240, -7277, 0, 0, 0, 0, 391, -7267, 0, 0, 0, 0, 381, -5977, -261.07657, -171.91957, 261.07657, 171.91957, 572, -5293, 0, 0, 0, 0, 1123, -5156, 0, 0, 0, 0, 798.346, -4294.2397, 0, 0, 0, 0, 402.28955, -1751.6365, 0, 0, 0, 0, 126, 4, 0, 0, 0, 0, 69, 1443, 0, 0, 0, 0, -2, 1436, 0, 0, 0, 0, -81, 4, 0, 0, 0, 0, -317.13525, -1690.9622, 0, 0, 0, 0, -342, -7201)
+}
+point_count = 16
+
+[sub_resource type="Curve2D" id="Curve2D_pt3sg"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -624, -1214, 0, 0, 0, 0, 198, -1223, 0, 0, 0, 0, 195, -1153, 0, 0, 0, 0, 153, 269, 0, 0, 0, 0, -243, 696, 0, 0, 0, 0, -265.69263, -994.6969, 0, 0, 0, 0, -623, -1168)
+}
+point_count = 7
+
+[sub_resource type="Curve2D" id="Curve2D_mawd7"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -12, -398, 0, 0, 0, 0, 242, 590, 0, 0, 0, 0, -227, 590, 0, 0, 0, 0, -25, -341)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve2D_0of2v"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 19602, 1822, 0, 0, 0, 0, 19237, 1794, 0, 0, 0, 0, 19212.03, -174.0249, 0, 0, 0, 0, 18828, -558, 0, 0, 0, 0, 20021, -619, 0, 0, 0, 0, 19592.125, -186.15564, 0, 0, 0, 0, 19604, 1728)
+}
+point_count = 7
+
+[sub_resource type="Curve2D" id="Curve2D_jt4lp"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 22626, 293, 0, 0, 0, 0, 22634, -850, 0, 0, 0, 0, 21434, -894, 0, 0, 0, 0, 20734, -1266, 0, 0, 0, 0, 20751, -1589, -511.2533, -116.019554, 511.2533, 116.019554, 21488, -1260, 0, 0, 0, 0, 23085, -1037, 0, 0, 0, 0, 23085, 309, 0, 0, 0, 0, 22675, 302)
+}
+point_count = 9
+
+[sub_resource type="Curve2D" id="Curve2D_wsof4"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 13894, 325, -431.4498, -48.927296, 431.4498, 48.927296, 14829, 598, 0, 0, 0, 0, 15879, 594, 0, 0, 0, 0, 15540, 1083, 0, 0, 0, 0, 13886, 736, 0, 0, 0, 0, 13897, 387)
+}
+point_count = 6
+
+[sub_resource type="Curve2D" id="Curve2D_w72w2"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 25054, -7755, 288.61285, -22.636303, -288.61285, 22.636303, 24463, -7864, -119.533646, -408.01907, 119.533646, 408.01907, 23831, -6928, -127.81966, 9.129975, 127.81966, -9.129975, 24450, -6530, 0, 0, 0, 0, 24837, -6584, 0, 0, 0, 0, 24851, -6527, 118.68968, -4.5649877, -118.68968, 4.5649877, 24459, -6475, 150.7005, 548.48376, -150.7005, -548.48376, 23764, -6941, -186.7495, 20.749943, 186.7495, -20.749943, 24448, -7941, 0, 0, 0, 0, 25083, -7815)
+}
+point_count = 10
+
+[sub_resource type="Curve2D" id="Curve2D_43nc1"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 21800, -7984, 0, 0, 0, 0, 22570, -7997, 0, 0, 0, 0, 22427, -7690, 0, 0, 0, 0, 21989.969, -7752.398, 0, 0, 0, 0, 21801, -7948)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve2D_kiq8k"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 19874, -10461, 299.5623, -644.71014, -299.5623, 644.71014, 17745, -9653, -306.07452, -136.7567, 306.07452, 136.7567, 18201, -8284, 0, 0, 0, 0, 20125, -8044, 0, 0, 0, 0, 20113, -7804, 0, 0, 0, 0, 18166, -7872, -84.658905, 1367.567, 84.658905, -1367.567, 17233, -9389, 0, 0, 0, 0, 17214, -15759, 0, 0, 0, 0, 20048, -15793, 0, 0, 0, 0, 19872, -10505)
+}
+point_count = 10
+
+[sub_resource type="SphereMesh" id="SphereMesh_4aep0"]
+radius = 50.0
+height = 100.0
+
+[sub_resource type="Curve2D" id="Curve2D_myot5"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -400, -100, 0, 0, 0, 0, 400, -100)
+}
+point_count = 2
+
+[sub_resource type="Curve2D" id="Curve2D_5qa1d"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -161, -338.00195, 0, 0, 0, 0, 379, 414.99805, 0, 0, 0, 0, -99, 35.998047, 0, 0, 0, 0, -146, -220.00195)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve2D_yn861"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -457, 355, 0, 0, 0, 0, 178, -332, 0, 0, 0, 0, 112, 65, 0, 0, 0, 0, -372, 335)
+}
+point_count = 4
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wsof4"]
+size = Vector2(15000, 6000)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uotdj"]
+size = Vector2(2000, 6000)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_43nc1"]
+size = Vector2(7500, 6000)
+
+[sub_resource type="Curve2D" id="Curve2D_tk14t"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -336, -57, 0, 0, 0, 0, 383, -51, 0, 0, 0, 0, 349, 106, 0, 0, 0, 0, -316, 100, 0, 0, 0, 0, -336, -42)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve2D_wjd1q"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -21, -501, 0, 0, 0, 0, 146, -451, 0, 0, 0, 0, 143, 461, 0, 0, 0, 0, -24, 545, 0, 0, 0, 0, -21, -458)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve2D_rls8u"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -54, -1012, 15.064462, -572.4495, -15.064462, 572.4495, -801, -441, 0, 0, 0, 0, -19, 156, 0, 0, 0, 0, -19, 285, 13.367198, 731.85406, -13.367198, -731.85406, -950, -434, 0, 0, 0, 0, -49, -1139, 0, 0, 0, 0, -53, -1034)
+}
+point_count = 7
+
+[sub_resource type="Curve2D" id="Curve2D_dvt5f"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -936, 53, -406.4574, 407.64996, 406.4574, -407.64996, 274, -240, 0, 0, 0, 0, 433, -1775, 0, 0, 0, 0, 572, -1787, 366.99805, -416.827, -366.99805, 416.827, 375, -141, 0, 0, 0, 0, -940, 168, 0, 0, 0, 0, -938, 63)
+}
+point_count = 7
+
+[sub_resource type="Curve2D" id="Curve2D_xxmlv"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -2462, -154, 0, 0, 0, 0, 406, -225, 0, 0, 0, 0, 3542, -146, 0, 0, 0, 0, 5712, -543, 0, 0, 0, 0, 8549, 8321, 0, 0, 0, 0, -518, 8171, 0, 0, 0, 0, -454, 4848, 0, 0, 0, 0, -845, 2447, 0, 0, 0, 0, -2407, 516, 0, 0, 0, 0, -2454, -59)
+}
+point_count = 10
+
+[node name="obstacle course" type="Node2D" unique_id=1051405453]
+
+[node name="test_player" parent="." unique_id=1744001450 instance=ExtResource("1_6x20w")]
+process_priority = 1
+position = Vector2(49633, -9833)
+
+[node name="game camera" type="Camera2D" parent="test_player" unique_id=853109520]
+zoom = Vector2(0.3, 0.3)
+limit_left = -1714
+limit_bottom = 5726
+limit_smoothed = true
+position_smoothing_enabled = true
+position_smoothing_speed = 10.0
+script = ExtResource("2_4aep0")
+camera_width = 6400.0
+
+[node name="main terrain" type="Node2D" parent="." unique_id=1650561681 groups=["terrain"]]
+script = ExtResource("2_0of2v")
+link_ends = false
+relative_position = true
+wall_velocity_multiplier = 0.6
+
+[node name="path" type="Path2D" parent="main terrain" unique_id=705682714]
+curve = SubResource("Curve2D_4aep0")
+
+[node name="main terrain 2" type="Node2D" parent="." unique_id=580612400 groups=["terrain"]]
+script = ExtResource("2_0of2v")
+link_ends = false
+relative_position = true
+wall_velocity_multiplier = 0.6
+
+[node name="path" type="Path2D" parent="main terrain 2" unique_id=222911682]
+curve = SubResource("Curve2D_uotdj")
+
+[node name="terrain9" type="Node2D" parent="." unique_id=1372100548 groups=["terrain"]]
+script = ExtResource("2_0of2v")
+link_ends = false
+relative_position = true
+wall_velocity_multiplier = 0.6
+
+[node name="path" type="Path2D" parent="terrain9" unique_id=2055109197]
+curve = SubResource("Curve2D_hcl0v")
+
+[node name="terrain10" type="Node2D" parent="." unique_id=1085875186 groups=["terrain"]]
+position = Vector2(40843, -2475)
+script = ExtResource("2_0of2v")
+relative_position = true
+wall_velocity_multiplier = 0.6
+
+[node name="path" type="Path2D" parent="terrain10" unique_id=1113597003]
+curve = SubResource("Curve2D_ype1h")
+
+[node name="terrain12" type="Node2D" parent="." unique_id=254812741 groups=["terrain"]]
+position = Vector2(42327, -9077)
+script = ExtResource("2_0of2v")
+relative_position = true
+wall_velocity_multiplier = 0.6
+
+[node name="path" type="Path2D" parent="terrain12" unique_id=224755683]
+curve = SubResource("Curve2D_pt3sg")
+
+[node name="terrain11" type="Node2D" parent="." unique_id=1824900088 groups=["terrain"]]
+position = Vector2(44455, -1522)
+script = ExtResource("2_0of2v")
+relative_position = true
+wall_velocity_multiplier = 0.6
+
+[node name="path" type="Path2D" parent="terrain11" unique_id=1995868669]
+curve = SubResource("Curve2D_mawd7")
+
+[node name="terrain2" type="Node2D" parent="." unique_id=132412973 groups=["terrain"]]
+script = ExtResource("2_0of2v")
+relative_position = true
+wall_velocity_multiplier = 0.6
+
+[node name="path" type="Path2D" parent="terrain2" unique_id=405188323]
+curve = SubResource("Curve2D_0of2v")
+
+[node name="terrain4" type="Node2D" parent="." unique_id=393931415 groups=["terrain"]]
+script = ExtResource("2_0of2v")
+relative_position = true
+wall_velocity_multiplier = 0.6
+
+[node name="path" type="Path2D" parent="terrain4" unique_id=1124563467]
+curve = SubResource("Curve2D_jt4lp")
+
+[node name="terrain3" type="Node2D" parent="." unique_id=2007063965 groups=["terrain"]]
+position = Vector2(569, 335)
+script = ExtResource("2_0of2v")
+relative_position = true
+wall_velocity_multiplier = 0.6
+
+[node name="path" type="Path2D" parent="terrain3" unique_id=2116812965]
+position = Vector2(76.6416, 0)
+scale = Vector2(0.99448067, 1)
+curve = SubResource("Curve2D_wsof4")
+
+[node name="terrain5" type="Node2D" parent="." unique_id=896458269 groups=["terrain"]]
+script = ExtResource("2_0of2v")
+relative_position = true
+wall_velocity_multiplier = 0.6
+
+[node name="path" type="Path2D" parent="terrain5" unique_id=277421697]
+curve = SubResource("Curve2D_w72w2")
+
+[node name="terrain6" type="Node2D" parent="." unique_id=219936892 groups=["terrain"]]
+script = ExtResource("2_0of2v")
+relative_position = true
+wall_velocity_multiplier = 0.6
+
+[node name="path" type="Path2D" parent="terrain6" unique_id=188721478]
+curve = SubResource("Curve2D_43nc1")
+
+[node name="terrain8" type="Node2D" parent="." unique_id=966177152 groups=["terrain"]]
+script = ExtResource("2_0of2v")
+relative_position = true
+wall_velocity_multiplier = 0.6
+
+[node name="path" type="Path2D" parent="terrain8" unique_id=1710529845]
+curve = SubResource("Curve2D_kiq8k")
+
+[node name="touch wall" parent="." unique_id=722219464 groups=["terrain"] instance=ExtResource("4_4aep0")]
+position = Vector2(20169, -2775)
+movement_amount = 1500.0
+movement_time = 5.0
+
+[node name="player dummy" type="MeshInstance2D" parent="." unique_id=1355579853]
+modulate = Color(1, 0, 1, 1)
+position = Vector2(29258, -9381)
+mesh = SubResource("SphereMesh_4aep0")
+
+[node name="player dummy3" type="MeshInstance2D" parent="." unique_id=287846939]
+modulate = Color(1, 0, 1, 1)
+position = Vector2(37790, -619)
+mesh = SubResource("SphereMesh_4aep0")
+
+[node name="player dummy4" type="MeshInstance2D" parent="." unique_id=1492992138]
+modulate = Color(1, 0, 1, 1)
+position = Vector2(41754, -7886)
+mesh = SubResource("SphereMesh_4aep0")
+
+[node name="player dummy2" type="MeshInstance2D" parent="." unique_id=983962788]
+modulate = Color(1, 0, 1, 1)
+position = Vector2(22227, -8046)
+mesh = SubResource("SphereMesh_4aep0")
+
+[node name="bouncy platform" type="Node2D" parent="." unique_id=876885073 groups=["terrain"]]
+position = Vector2(38931, -145)
+script = ExtResource("5_wsof4")
+bounce_strength = 3000.0
+link_ends = false
+relative_position = true
+semisolid_platform = true
+sense_collisions = true
+
+[node name="path" type="Path2D" parent="bouncy platform" unique_id=1576626759]
+curve = SubResource("Curve2D_myot5")
+
+[node name="bouncy platform2" type="Node2D" parent="." unique_id=1898020082 groups=["terrain"]]
+position = Vector2(40843, -145)
+script = ExtResource("5_wsof4")
+bounce_strength = 3000.0
+link_ends = false
+relative_position = true
+semisolid_platform = true
+sense_collisions = true
+
+[node name="path" type="Path2D" parent="bouncy platform2" unique_id=1841164093]
+curve = SubResource("Curve2D_myot5")
+
+[node name="bouncy platform4" type="Node2D" parent="." unique_id=891432939 groups=["terrain"]]
+position = Vector2(45175, -1032)
+rotation = -0.19198622
+script = ExtResource("5_wsof4")
+bounce_strength = 3500.0
+mode = 0
+link_ends = false
+relative_position = true
+semisolid_platform = true
+sense_collisions = true
+
+[node name="path" type="Path2D" parent="bouncy platform4" unique_id=1143300086]
+curve = SubResource("Curve2D_myot5")
+
+[node name="bouncy platform5" type="Node2D" parent="." unique_id=1278712555 groups=["terrain"]]
+position = Vector2(43784.996, -3299)
+script = ExtResource("5_wsof4")
+bounce_strength = 3500.0
+link_ends = false
+relative_position = true
+semisolid_platform = true
+sense_collisions = true
+
+[node name="path" type="Path2D" parent="bouncy platform5" unique_id=1695384624]
+curve = SubResource("Curve2D_myot5")
+
+[node name="bouncy platform6" type="Node2D" parent="." unique_id=137028904 groups=["terrain"]]
+position = Vector2(42187, -5622.998)
+script = ExtResource("5_wsof4")
+bounce_strength = 4000.0
+mode = 0
+relative_position = true
+sense_collisions = true
+
+[node name="path" type="Path2D" parent="bouncy platform6" unique_id=1286955452]
+curve = SubResource("Curve2D_5qa1d")
+
+[node name="bouncy platform8" type="Node2D" parent="." unique_id=1981103512 groups=["terrain"]]
+position = Vector2(42935, -9685)
+script = ExtResource("5_wsof4")
+bounce_strength = 5000.0
+mode = 0
+relative_position = true
+sense_collisions = true
+
+[node name="path" type="Path2D" parent="bouncy platform8" unique_id=1621387823]
+curve = SubResource("Curve2D_5qa1d")
+
+[node name="bouncy platform7" type="Node2D" parent="." unique_id=51015223 groups=["terrain"]]
+position = Vector2(45679, -6598)
+script = ExtResource("5_wsof4")
+bounce_strength = 4000.0
+mode = 0
+relative_position = true
+sense_collisions = true
+
+[node name="path" type="Path2D" parent="bouncy platform7" unique_id=1792026195]
+curve = SubResource("Curve2D_yn861")
+
+[node name="bouncy platform3" type="Node2D" parent="." unique_id=405216821 groups=["terrain"]]
+position = Vector2(42708, -245)
+rotation = 0.3926991
+script = ExtResource("5_wsof4")
+bounce_strength = 3500.0
+mode = 0
+link_ends = false
+relative_position = true
+semisolid_platform = true
+sense_collisions = true
+
+[node name="path" type="Path2D" parent="bouncy platform3" unique_id=1426630252]
+curve = SubResource("Curve2D_myot5")
+
+[node name="camera zone" type="Node2D" parent="." unique_id=1296632243]
+position = Vector2(55941, -8066)
+script = ExtResource("6_jt4lp")
+limit_top = -1500.0
+limit_bottom = -1500.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="camera zone" unique_id=1787175560]
+visible = false
+shape = SubResource("RectangleShape2D_wsof4")
+
+[node name="camera zone3" type="Node2D" parent="." unique_id=1836323016]
+position = Vector2(49633, -14119)
+script = ExtResource("6_jt4lp")
+limit_top = -1500.0
+limit_bottom = -1500.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="camera zone3" unique_id=175433289]
+visible = false
+shape = SubResource("RectangleShape2D_uotdj")
+
+[node name="camera zone2" type="Node2D" parent="." unique_id=672971336]
+position = Vector2(54407, -14066)
+script = ExtResource("6_jt4lp")
+limit_top = 2000.0
+limit_bottom = 2000.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="camera zone2" unique_id=2120870322]
+visible = false
+shape = SubResource("RectangleShape2D_43nc1")
+
+[node name="Sequence" type="Node2D" parent="." unique_id=1798129533]
+script = ExtResource("7_w72w2")
+reset_time = 5.0
+warning_time = 3.0
+metadata/_custom_type_script = "uid://clfcfq5q70dta"
+
+[node name="platform1" type="Node2D" parent="Sequence" unique_id=1101882254 groups=["terrain"]]
+position = Vector2(51861, -9685)
+script = ExtResource("8_43nc1")
+relative_position = true
+sense_collisions = true
+active = false
+metadata/_custom_type_script = "uid://0t4hnfaudne0"
+
+[node name="path" type="Path2D" parent="Sequence/platform1" unique_id=580700769]
+curve = SubResource("Curve2D_tk14t")
+
+[node name="platform2" type="Node2D" parent="Sequence" unique_id=98531908 groups=["terrain"]]
+position = Vector2(53690, -9331)
+script = ExtResource("8_43nc1")
+relative_position = true
+sense_collisions = true
+active = false
+metadata/_custom_type_script = "uid://0t4hnfaudne0"
+
+[node name="path" type="Path2D" parent="Sequence/platform2" unique_id=55364999]
+curve = SubResource("Curve2D_tk14t")
+
+[node name="platform4" type="Node2D" parent="Sequence" unique_id=2086802180 groups=["terrain"]]
+position = Vector2(55374, -9579)
+script = ExtResource("8_43nc1")
+relative_position = true
+sense_collisions = true
+active = false
+metadata/_custom_type_script = "uid://0t4hnfaudne0"
+
+[node name="path" type="Path2D" parent="Sequence/platform4" unique_id=33333864]
+curve = SubResource("Curve2D_tk14t")
+
+[node name="platform5" type="Node2D" parent="Sequence" unique_id=1131189305 groups=["terrain"]]
+position = Vector2(56411, -10430)
+script = ExtResource("8_43nc1")
+activation_mode = 1
+relative_position = true
+sense_collisions = true
+active = false
+metadata/_custom_type_script = "uid://0t4hnfaudne0"
+
+[node name="path" type="Path2D" parent="Sequence/platform5" unique_id=965980380]
+curve = SubResource("Curve2D_wjd1q")
+
+[node name="platform6" type="Node2D" parent="Sequence" unique_id=144587698 groups=["terrain"]]
+position = Vector2(55126, -10300)
+script = ExtResource("8_43nc1")
+relative_position = true
+sense_collisions = true
+active = false
+metadata/_custom_type_script = "uid://0t4hnfaudne0"
+
+[node name="path" type="Path2D" parent="Sequence/platform6" unique_id=123448867]
+curve = SubResource("Curve2D_tk14t")
+
+[node name="platform7" type="Node2D" parent="Sequence" unique_id=878840425 groups=["terrain"]]
+position = Vector2(53840, -10776)
+script = ExtResource("8_43nc1")
+activation_mode = 2
+relative_position = true
+sense_collisions = true
+active = false
+metadata/_custom_type_script = "uid://0t4hnfaudne0"
+
+[node name="path" type="Path2D" parent="Sequence/platform7" unique_id=1929570472]
+curve = SubResource("Curve2D_rls8u")
+
+[node name="platform8" type="Node2D" parent="Sequence" unique_id=2125487993 groups=["terrain"]]
+position = Vector2(54743, -11397)
+script = ExtResource("8_43nc1")
+relative_position = true
+sense_collisions = true
+active = false
+metadata/_custom_type_script = "uid://0t4hnfaudne0"
+
+[node name="path" type="Path2D" parent="Sequence/platform8" unique_id=670454918]
+curve = SubResource("Curve2D_tk14t")
+
+[node name="platform9" type="Node2D" parent="Sequence" unique_id=2079115662 groups=["terrain"]]
+position = Vector2(57050, -11355)
+script = ExtResource("8_43nc1")
+relative_position = true
+sense_collisions = true
+active = false
+metadata/_custom_type_script = "uid://0t4hnfaudne0"
+
+[node name="path" type="Path2D" parent="Sequence/platform9" unique_id=1610774767]
+curve = SubResource("Curve2D_tk14t")
+
+[node name="platform11" type="Node2D" parent="Sequence" unique_id=1712849869 groups=["terrain"]]
+position = Vector2(59435, -11051)
+script = ExtResource("8_43nc1")
+relative_position = true
+sense_collisions = true
+active = false
+metadata/_custom_type_script = "uid://0t4hnfaudne0"
+
+[node name="path" type="Path2D" parent="Sequence/platform11" unique_id=1818286588]
+curve = SubResource("Curve2D_dvt5f")
+
+[node name="platform12" type="Node2D" parent="Sequence" unique_id=2001568429 groups=["terrain"]]
+position = Vector2(59435, -13618)
+script = ExtResource("8_43nc1")
+activation_mode = 1
+relative_position = true
+sense_collisions = true
+active = false
+metadata/_custom_type_script = "uid://0t4hnfaudne0"
+
+[node name="path" type="Path2D" parent="Sequence/platform12" unique_id=853993623]
+curve = SubResource("Curve2D_wjd1q")
+
+[node name="platform13" type="Node2D" parent="Sequence" unique_id=1611942561 groups=["terrain"]]
+position = Vector2(61210, -13375)
+script = ExtResource("8_43nc1")
+relative_position = true
+sense_collisions = true
+active = false
+metadata/_custom_type_script = "uid://0t4hnfaudne0"
+
+[node name="path" type="Path2D" parent="Sequence/platform13" unique_id=842384634]
+curve = SubResource("Curve2D_tk14t")
+
+[node name="platform14" type="Node2D" parent="Sequence" unique_id=2089165780 groups=["terrain"]]
+position = Vector2(63945, -13618)
+script = ExtResource("8_43nc1")
+relative_position = true
+sense_collisions = true
+active = false
+metadata/_custom_type_script = "uid://0t4hnfaudne0"
+
+[node name="path" type="Path2D" parent="Sequence/platform14" unique_id=1663157475]
+curve = SubResource("Curve2D_tk14t")
+
+[node name="terrain 3" type="Node2D" parent="." unique_id=1032871934 groups=["terrain"]]
+position = Vector2(67738, -13432)
+script = ExtResource("2_0of2v")
+relative_position = true
+
+[node name="path" type="Path2D" parent="terrain 3" unique_id=165985084]
+curve = SubResource("Curve2D_xxmlv")

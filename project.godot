@@ -12,17 +12,22 @@ config_version=5
 
 ss2d/version="3.3.1"
 
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
 [application]
 
-config/name="2D Platformer"
-run/main_scene="res://scenes/big_playground.tscn"
-config/features=PackedStringArray("4.3", "GL Compatibility")
+config/name="2D Platformer 4.6"
+run/main_scene="uid://b55qwb5f5qm4x"
+config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [display]
 
-window/size/viewport_width=1366
-window/size/viewport_height=768
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode=3
 
 [editor_plugins]
 

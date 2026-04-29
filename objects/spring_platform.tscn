@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://du0bkmcici7aq"]
+
+[sub_resource type="Curve2D" id="Curve2D_veetj"]
+bake_interval = 100.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -62, 0, 0, 0, 0, 0, 62, 0)
+}
+point_count = 2
+
+[node name="spring platform" type="Node2D" unique_id=683170395]
+
+[node name="path" type="Path2D" parent="." unique_id=1437252622]
+curve = SubResource("Curve2D_veetj")

@@ -11,6 +11,18 @@ class_name SplineTerrain extends Node2D
 @export var draw_debug_edges: bool = false
 
 @export var sense_collisions: bool = false # If true, this object will sense character collisions and run a method based on them.
+
+@export var ground_drag: float = 0.0003
+@export var wall_velocity_multiplier: float = 0.33
+@export var impact_boost_factor: float = 0.5
+
+var colliding_characters: Array	# A list of all objects colliding with this terrain.
+
+var had_collision: bool = false
+var current_colliding_character: CircleCharacter
+var current_collision_index: int
+var current_collision_position: Vector2
+
 # The array of points.
 var points: Array[Vector2]
 
@@ -25,6 +37,8 @@ var spline_material: SplineMaterial
 
 var occupied_cells: Array[TerrainCell]
 
+@export var active: bool = true
+
 const GRID_CELL_SIZE: float = 150
 
 var partition_origin: Vector2		# The top-left corner of the partitions.
@@ -34,6 +48,22 @@ const cell_surrounding_indeces: Array = [Vector2i(-1,-1), Vector2(0, -1), Vector
 func _ready() -> void:
 	build_from_curve($path.curve)
 	
+func add_colliding_character(character: CircleCharacter) -> void:
+	colliding_characters.append(character)
+	
+func remove_colliding_character(character: CircleCharacter) -> void:
+	for i in range(len(colliding_characters)):
+		if character == colliding_characters[i]:
+			colliding_characters[i].unsnap()
+			colliding_characters.remove_at(i)
+			return
+			
+func clear_colliding_characters() -> void:
+	while not colliding_characters.is_empty():
+		colliding_characters[0].unsnap()
+		colliding_characters.remove_at(0)
+		
+
 # Build the spline terrain from a 2D curve.
 # Also creates the collision cells.
 func build_from_curve(curve: Curve2D):
@@ -148,13 +178,23 @@ func cell_in_grid(index: Vector2i) -> TerrainCell:
 func build_meshes(mat: SplineMaterial) -> void:
 	pass
 	
+func queue_character_collision(character: CircleCharacter, edge_index: int, position: Vector2) -> void:
+	had_collision = true
+	current_colliding_character = character
+	current_collision_index = edge_index
+	current_collision_position = position
 
-
-# If this object monitors collisions, run this method when a character makes a collision.
-# Override for child objects.
+# This method runs upon character collision, before the character snaps.
 func on_character_collision(character: CircleCharacter, edge_index: int, position: Vector2) -> void:
 	pass
-
+	
+# This methods runs upon character collision, AFTER the character snaps.
+func after_character_collision(character: CircleCharacter, edge_index: int, position: Vector2) -> void:
+	pass
+	
+# Runs while characters are snapped to the terrain.
+func on_characters_stay() -> void:
+	pass
 
 func point_is_behind_edge(point: Vector2, index: int, slope_intercept: Vector2 = Vector2(NAN, NAN)) -> bool:
 	var slope_intercept_to_use = slope_intercept if not is_nan(slope_intercept.x) else slope_intercept_of_edge(index)
@@ -316,15 +356,28 @@ func is_ground(index: int) -> bool:
 func is_at_end(index: int) -> bool:
 	return !link_ends or (index == 0 or index == get_edge_count()-1)
 	
-
+	
+func activate() -> void: 
+	active = true
+	queue_redraw()
+	
+	
+func deactivate() -> void: 
+	active = false
+	queue_redraw()
+	
 # Calculate the velocity at the given point.  To be used in child classes.
 func velocity_at_position(position: Vector2):
 	return Vector2.ZERO
 	
 func is_closed() -> bool:
 	return link_ends
+	
+	
 # Draws the terrain as alternate-color edges.
 func _draw() -> void:
+	var edge_alpha = 0.33 if not active else 1.0
+	
 	if draw_debug_partitions:
 		for i in range(len(cell_index_matrix)):
 			
@@ -338,10 +391,10 @@ func _draw() -> void:
 			
 			
 	for i in range(get_edge_count()-1):
-		var color = Color(1,1,1) if i & 1 == 1 else Color(1,0,0) if not semisolid_platform else Color(0,0,1)
+		var color = Color(1,1,1, edge_alpha) if i & 1 == 1 else Color(1,0,0, edge_alpha) if not semisolid_platform else Color(0,0,1, edge_alpha)
 		draw_line(points[i], points[i+1], color)
 	if link_ends:	# Draw linking edge in yellow.
-		draw_line(points[get_edge_count()-1], points[0], Color(1,1,0))
+		draw_line(points[get_edge_count()-1], points[0], Color(1,1,0, edge_alpha))
 	
 		#if i & 1 == 1:
 		#	draw_line(points[i], points[i+1], Color(1,1,1))

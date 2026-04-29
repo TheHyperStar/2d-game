@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://d2wawh5yvthy7"]
+
+[ext_resource type="Script" uid="uid://dlj613d0c7ww" path="res://scripts/rotating_terrain.gd" id="1_yawsy"]
+
+[sub_resource type="Curve2D" id="Curve2D_dtkui"]
+bake_interval = 75.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -500, 500, 0, 0, 0, 0, -500, 500, 0, 0, 0, 0, -500, -500, 0, 0, 0, 0, 500, -500, 0, 0, 0, 0, 500, 500, 0, 0, 0, 0, -490, 500)
+}
+point_count = 6
+
+[sub_resource type="QuadMesh" id="QuadMesh_yawsy"]
+
+[node name="rotating platform" type="Node2D" unique_id=1399972874]
+script = ExtResource("1_yawsy")
+relative_position = true
+
+[node name="path" type="Path2D" parent="." unique_id=791648875]
+curve = SubResource("Curve2D_dtkui")
+
+[node name="mesh" type="MeshInstance2D" parent="." unique_id=905397336]
+position = Vector2(-1.5258789e-05, -1.5258789e-05)
+scale = Vector2(1000, 1000)
+mesh = SubResource("QuadMesh_yawsy")

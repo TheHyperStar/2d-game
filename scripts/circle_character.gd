@@ -1,6 +1,6 @@
 class_name CircleCharacter extends Node2D
 
-enum SnapMode {NULL, NONE, GENERIC, GROUND, WALL}
+enum SnapMode {NULL, NONE, GENERIC, GROUND, WALL, CEILING}
 
 
 var radius: float
@@ -22,7 +22,7 @@ const COLLISION_FURTHER_MANHATTAN_DISTANCE: float = 3200
 const COLLISION_FURTHEST_MANHATTAN_DISTANCE: float = 6400
 const WALL_SLOPE: float = 2.0
 const FLY_OFF_ANGLE: float = 16 # If you reach an angle difference this big, unsnap from the terrain.
-const WALL_ANGLE: float = 50
+const WALL_ANGLE: float = 40
 const MAX_COLLISION_CHECKS: int = 5
 
 var old_position: Vector2 = position
@@ -70,12 +70,14 @@ func snap(terrain: SplineTerrain, index: int, offset: float, mode: SnapMode = Sn
 	
 	position = contact_position + (snap_normal * (radius+1.0))
 	
+	#terrain.add_colliding_character(self)
+	
 func unsnap() -> void:
 	snap_mode = SnapMode.NONE
 	snap_object = null
 	snap_index = -1
 	
-	#snap_mode = 
+	#snap_object.remove_colliding_character(self)
 	
 # Snap at an edge, given a contact position along the edge.
 #func snap_at_position(terrain: SS2D_Shape, index: int, contact_position: Vector2, mode: SnapMode = SnapMode.NULL) -> void:
@@ -111,29 +113,6 @@ func character_terrain_intersection(terrain: SplineTerrain, index: int, rad: flo
 			radius_intersection[0] = false
 	if radius_intersection[0]:
 		return radius_intersection
-	
-	#var radius_intersection = GameMath.get_line_segments_intersection(position + (movement_vector) + (terrain_normal * rad), position + (movement_vector) - (terrain_normal * rad), edge[0], edge[1])
-	#if radius_intersection[0]:
-	#	return radius_intersection
-	
-	# Always check if the point facing the edge goes from OUTSIDE to INSIDE.
-	# See if you cross from being above the edge to being below it.
-	
-	#var first_point = position + (terrain_normal * radius * -1)
-	#var second_point = position + (terrain_normal * radius * -1) + movement_vector
-	
-	#var velocity_intersection = GameMath.get_line_segments_intersection(first_point, second_point, edge[0], edge[1])
-	#if velocity_intersection[0]:
-	#	if terrain.point_is_behind_edge(first_point, index, edge_slope_intercept):
-	#		velocity_intersection[0] = false
-	#		print("No intersection.")
-	
-	#return velocity_intersection
-			
-	# POSITION INTERSECTION CODE A ----------------------------------------------
-	#var position_intersection = GameMath.get_line_segments_intersection(position + (terrain_normal * radius * -1))
-	# ---------------------------------------------------------------------------
-			
 			
 	# POSITION INTERSECTION CODE B ------------------------------------------------
 	var position_intersection = GameMath.get_line_segments_intersection(position, position + (movement_vector), edge[0], edge[1])
@@ -145,27 +124,6 @@ func character_terrain_intersection(terrain: SplineTerrain, index: int, rad: flo
 		else:
 			print("Not behind edge.  You collide!")
 	return position_intersection
-	# ---------------------------------------------------------------------------
-	
-	# If you would be within RADIUS of the edge, collide there.
-	
-	
-	#var radius_intersection = GameMath.get_line_segments_intersection(position + (movement_vector), position + (movement_vector) - (terrain_normal * rad), edge[0], edge[1])
-	#var radius_intersection = GameMath.get_line_segments_intersection(position, position + (movement_vector) - (terrain_normal * rad), edge[0], edge[1])
-	#if terrain.semisolid_platform and terrain.point_is_behind_edge(position + (radius * terrain.normal_of_edge(index) * -1), index):
-	#	radius_intersection[0] = false
-	#	return radius_intersection
-	#if radius_intersection[0]:
-	#	return radius_intersection
-	
-	# See if you cross from being above the edge to being below it.
-	#var position_intersection = GameMath.get_line_segments_intersection(position, position + (movement_vector), edge[0], edge[1])
-	#if position_intersection[0]:
-	#	print("Intersects with position!")
-	#else:
-	#	print("Doesn't intersect with position!")
-	#return position_intersection
-	
 	
 #func intersects_edge(terrain: SS2D_Shape, index: int, test_position: Vector2 = position) -> bool:
 func intersects_edge(terrain: SplineTerrain, index: int, test_position: Vector2 = position) -> bool:
@@ -189,6 +147,10 @@ func get_collisions(amount_forward, amount_vertical) -> Array:
 	#for terrain: SS2D_Shape in get_tree().get_nodes_in_group("terrain"):
 	for terrain: SplineTerrain in get_tree().get_nodes_in_group("terrain"):
 		
+		# If terrain is not active, skip it.
+		if not terrain.active:
+			continue
+			
 		# Ignore terrain object if you're too far away.
 		if not terrain.scene_position_inside_partitions(position):
 			#print("Outside partitions.")
@@ -257,6 +219,8 @@ func move_in_air(amount_forward: float, amount_vertical: float) -> void:
 			
 		snap_at_position(collision_object, collision_index, collision_position, new_snap_mode)
 		
+		if collision_object.sense_collisions:
+			collision_object.after_character_collision(self, collision_index, collision_position)
 	else:
 		
 		position = next_position
@@ -479,6 +443,8 @@ func _process(delta: float) -> void:
 	old_position = position
 	character_process(delta)
 	reset_flags()
+	if not snap_object == null and not snap_object.active:
+		unsnap()
 	
 # Resets signals.
 func reset_flags() -> void:

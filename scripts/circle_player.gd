@@ -20,15 +20,15 @@ const AIR_STOP_ACCELERATION: float = 3000
 const MAX_SPEED: float = 1500
 const GRAVITY: float = 2500.0
 const JUMP_SPEED: float = -900
-const JUMP_ACCELERATION: float = -3000
+const JUMP_ACCELERATION: float = -4500
 const JUMP_ACCELERATION_TIME: float = 0.15
 const SLIDE_ACCELERATION: float = 1600
 const SLIDE_MAX_SPEED = 1000
-const WALL_JUMP_SPEED: float = 875
+const WALL_JUMP_SPEED: float = 850
 const WALL_JUMP_VELOCITY: Vector2 = Vector2(600, -600)
 const WALL_JUMP_NORMAL = Vector2(cos(deg_to_rad(40)), sin(deg_to_rad(40)) * -1)
 const SLOPE_ACCELERATION_FACTOR: float = 0.5
-const IMPACT_BOOST_FACTOR: float = 0.5
+const IMPACT_BOOST_FACTOR: float = 0.75  
 const WALL_SLOWDOWN: float = 600.0
 const WALL_RUN_DEADZONE: float = 20.0   # If you slow down to this velocity while wall-running, stop wall-running.
 
@@ -40,26 +40,41 @@ const GROUND_STOP_DRAG: float = 0.003 # Used when skidding to a stop on the grou
 const SLIDE_DRAG: float = 0.0001 # Used when sliding on the ground.  Much lower drag than usual.
 const AIR_DRAG: float = 0.0002 # Used when moving in the air.  Much lower drag than the ground.
 
+var velocity_set_queued: bool = false
+var velocity_change_queued: bool = false
+
+var queued_forward_velocity: float = 0
+var queued_vertical_velocity: float = 0
 
 var slide_factor: float = 0.25
 
 var stored_snap_normal: Vector2
+
+var camera_zones_inside: Array[CameraZone]
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	super()
 	pass # Replace with function body.
 
+#func move_in_air(amount_forward: float, amount_vertical: float) -> void:
+#	super(amount_forward, amount_vertical)
+#	if snap_mode == SnapMode.NONE and terrain_collision[0]:
+#		vertical_velocity = 0
+	
 func jump() -> void:
 	var old_snap_normal = snap_normal
 	
-	if snap_object != null:
-		unsnap()
+	var previously_snapped = snap_object != null
+	if previously_snapped:
+		player_unsnap()
 	
 	var total_jump_strength = JUMP_SPEED - (SPEED_TO_JUMP_STRENGTH * abs(forward_velocity))
 	vertical_velocity += old_snap_normal.y * total_jump_strength * -1
 	forward_velocity += old_snap_normal.x * total_jump_strength * -1
 	position += old_snap_normal
-	move_in_air(forward_velocity * get_process_delta_time(), vertical_velocity * get_process_delta_time())
+	if previously_snapped:
+		move_in_air(forward_velocity * get_process_delta_time(), vertical_velocity * get_process_delta_time())
 	#position += Vector2(forward_velocity * get_process_delta_time(), vertical_velocity * get_process_delta_time())
 	
 	jump_acceleration_time_left = JUMP_ACCELERATION_TIME
@@ -68,7 +83,7 @@ func wall_jump(normal: Vector2) -> void:
 	#print("Wall jump! ---------------------------------------")
 	if snap_object != null:
 		#stored_snap_normal = Vector2(WALL_JUMP_NORMAL.x * sign(normal.x), WALL_JUMP_NORMAL.y)
-		unsnap()
+		player_unsnap()
 	
 	position += normal
 	forward_velocity = normal.x * WALL_JUMP_SPEED	
@@ -83,42 +98,58 @@ func snap(terrain: SplineTerrain, index: int, offset: float, mode: SnapMode = Sn
 	super(terrain, index, offset, mode)
 	
 	if mode == SnapMode.GROUND:
-		forward_velocity += terrain.normal_of_edge(index).x * vertical_velocity * IMPACT_BOOST_FACTOR
+		forward_velocity += terrain.normal_of_edge(index).x * vertical_velocity * terrain.impact_boost_factor
+		vertical_velocity = 0
 		
 	if mode == SnapMode.WALL:
-		vertical_velocity *= 0.333
+		vertical_velocity *= terrain.wall_velocity_multiplier
+		forward_velocity = 0
 		
-func unsnap(conserve_velocity: bool = true) -> void:
+	if hit_ceiling:
+		vertical_velocity = 100
+		
+	#var momentum = terrain.velocity_at_position(snap_position)
+	#forward_velocity -= momentum.x
+		
+func player_unsnap() -> void:
+	if snap_mode == SnapMode.NONE:
+		return
+		
 	stored_snap_normal = snap_normal
 	
 	var velocity_to_use = forward_velocity if snap_mode == SnapMode.GROUND else (vertical_velocity * sign(stored_snap_normal.x))
 	var old_snap_object = snap_object
 	var old_snap_normal = snap_normal
-	#print("Unsnapping from: ", snap_index)
 	var old_snap_position: Vector2 = GameMath.position_on_terrain_edge(snap_object, snap_index, snap_offset, radius, snap_edge_length, snap_normal)
-	#print("Old snap position: ", old_snap_position)
-	super()
+	super.unsnap()
 	
-	#if conserve_velocity:
 	var momentum = old_snap_object.velocity_at_position(old_snap_position)
 	
 	forward_velocity = (velocity_to_use * old_snap_normal.y * -1) + momentum.x
 	vertical_velocity = (velocity_to_use * old_snap_normal.x) + momentum.y
 	
-	#print("Position after unsnap: ", position)
-		# FIXME: In the future, give each child of SplineTerrain a unique variant of velocity calculation.
-		#if snap_object is MovingPlatform:
-		#	print("Moving platform! ---------------------------------------")
-		#	var direction_vector: Vector2 = (old_snap_object.point2 - old_snap_object.point1).normalized()
-		#	forward_velocity += direction_vector.x * old_snap_object.speed * old_snap_object.direction
-		#	vertical_velocity += direction_vector.y * old_snap_object.speed * old_snap_object.direction
-		#	print(direction_vector * old_snap_object.speed)
-		#	pass
-		#elif old_snap_object is SwingingPlatform:
-		#	# Calculate velocity for swinging platform.
-		#	pass
+# These two methods will queue a velocity change.
+# Try to use these when setting the player's velocity externally.
+# Queue SETTING velocity.
+func queue_set_velocity(forward: float, vertical: float) -> void:
+	if not velocity_set_queued:
+		velocity_set_queued = true
+		
+	queued_forward_velocity = forward
+	queued_vertical_velocity = vertical
+		
+# Queue adding to velocity.
+func queue_change_velocity(forward: float, vertical: float) -> void:
+	if not velocity_set_queued:
+		velocity_set_queued = true
+		queued_forward_velocity = forward_velocity
+		queued_vertical_velocity = vertical_velocity
+		
+	queued_forward_velocity += forward
+	queued_vertical_velocity += vertical
 	
-	
+func unsnap() -> void:
+	player_unsnap()
 	
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func character_process(delta: float) -> void:
@@ -161,7 +192,7 @@ func character_process(delta: float) -> void:
 				if forward_velocity > 0:
 					forward_velocity = 0
 
-		var drag_to_use = GROUND_DRAG if not (sign(forward_velocity) == sign(directional_input) * -1) else GROUND_STOP_DRAG
+		var drag_to_use = snap_object.ground_drag if not (sign(forward_velocity) == sign(directional_input) * -1) else GROUND_STOP_DRAG
 		forward_velocity -= (forward_velocity * forward_velocity) * drag_to_use * sign(forward_velocity) * delta
 		
 	# Handle velocity changes in air --------------------------------------
@@ -215,7 +246,7 @@ func character_process(delta: float) -> void:
 				
 			if snap_mode == SnapMode.GROUND and abs(forward_velocity) < WALL_RUN_DEADZONE:
 				if snap_object.is_overhang(snap_index):
-					unsnap()
+					player_unsnap()
 				elif snap_object.slope_of_edge(snap_index) > WALL_SLOPE:
 					snap_mode = SnapMode.WALL
 			ground_remember_time_left = 0.1
@@ -230,7 +261,7 @@ func character_process(delta: float) -> void:
 				wall_remember_time_left = 0
 				jump_remember_time_left = 0
 			elif sign(directional_input) == sign(snap_normal.x):
-				unsnap()
+				player_unsnap()
 				position += stored_snap_normal
 				
 			else:
@@ -250,15 +281,20 @@ func character_process(delta: float) -> void:
 	if hit_ceiling:
 		vertical_velocity = 100
 		
-	#match snap_mode:
-	#	SnapMode.GROUND:
-	#		print("Ground")
-	#	SnapMode.NONE:
-	#		print("None")
-	#	SnapMode.WALL:
-	#		print("Wall")
 		
-	#print(position)
-	#print("")
-	#print("End of player process!")
-	
+	if velocity_set_queued:
+		forward_velocity = queued_forward_velocity
+		vertical_velocity = queued_vertical_velocity
+		velocity_set_queued = false
+		
+		
+	# Try to enter a camera zone if you're not in one.
+	if Globals.active_camera_zone == null:
+		for zone in Globals.camera_zones:
+			if GameMath.position_inside_rect(position, zone.position, zone.hitbox.size.x, zone.hitbox.size.y):
+				Globals.set_active_camera_zone(zone)
+ 	
+	# Leave current camera zone if not inside it.
+	else:
+		if not GameMath.position_inside_rect(position, Globals.active_camera_zone.position, Globals.active_camera_zone.hitbox.size.x, Globals.active_camera_zone.hitbox.size.y):
+			Globals.leave_camera_zone()
